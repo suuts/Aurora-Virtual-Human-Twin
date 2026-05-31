@@ -2,7 +2,9 @@ import type { CSSProperties } from "react";
 import type { BenchmarkRunResult, ValidationStatus } from "../core/pbpkTypes";
 
 export interface ValidationDashboardProps {
+  onSelectResult?: (result: BenchmarkRunResult) => void;
   results: BenchmarkRunResult[];
+  selectedBenchmarkId?: string;
 }
 
 const STATUS_STYLES: Record<ValidationStatus, CSSProperties> = {
@@ -90,7 +92,11 @@ function MetricCell({
   );
 }
 
-export function ValidationDashboard({ results }: ValidationDashboardProps) {
+export function ValidationDashboard({
+  onSelectResult,
+  results,
+  selectedBenchmarkId,
+}: ValidationDashboardProps) {
   return (
     <section
       aria-labelledby="validation-dashboard-title"
@@ -137,7 +143,15 @@ export function ValidationDashboard({ results }: ValidationDashboardProps) {
         </div>
       </div>
 
-      <div style={{ overflowX: "auto" }}>
+      <div
+        aria-label="Scrollable validation benchmark table"
+        style={{
+          overflowX: "auto",
+          overscrollBehaviorX: "contain",
+          paddingBottom: "2px",
+        }}
+        tabIndex={0}
+      >
         <table
           style={{
             width: "100%",
@@ -172,55 +186,87 @@ export function ValidationDashboard({ results }: ValidationDashboardProps) {
             </tr>
           </thead>
           <tbody>
-            {results.map((result) => (
-              <tr key={result.benchmarkId}>
-                <th
-                  scope="row"
+            {results.map((result) => {
+              const selected = result.benchmarkId === selectedBenchmarkId;
+
+              return (
+                <tr
+                  key={result.benchmarkId}
+                  aria-selected={selected}
+                  onClick={() => onSelectResult?.(result)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      onSelectResult?.(result);
+                    }
+                  }}
+                  tabIndex={onSelectResult ? 0 : undefined}
                   style={{
-                    padding: "16px",
-                    borderBottom: "1px solid #edf1f5",
-                    textAlign: "left",
-                    fontSize: "15px",
-                    fontWeight: 750,
-                    color: "#1f2937",
-                    verticalAlign: "top",
+                    background: selected ? "#eaf2ff" : "#ffffff",
+                    boxShadow: selected ? "inset 4px 0 0 #2563eb" : "none",
+                    cursor: onSelectResult ? "pointer" : "default",
+                    outline: selected ? "2px solid #bfdbfe" : "none",
+                    outlineOffset: "-2px",
                   }}
                 >
-                  {result.compoundName}
-                </th>
-                <td style={cellStyle}>
-                  <MetricCell
-                    value={result.metrics.cmax.predicted}
-                    unit="mg/L"
-                    status={result.metrics.cmax.status}
-                  />
-                </td>
-                <td style={cellStyle}>
-                  <MetricCell
-                    value={result.metrics.tmax.predicted}
-                    unit="h"
-                    status={result.metrics.tmax.status}
-                  />
-                </td>
-                <td style={cellStyle}>
-                  <MetricCell
-                    value={result.metrics.auc.predicted}
-                    unit="mg*h/L"
-                    status={result.metrics.auc.status}
-                  />
-                </td>
-                <td style={cellStyle}>
-                  <MetricCell
-                    value={result.metrics.halfLife.predicted}
-                    unit="h"
-                    status={result.metrics.halfLife.status}
-                  />
-                </td>
-                <td style={cellStyle}>
-                  <StatusBadge status={result.overallStatus} />
-                </td>
-              </tr>
-            ))}
+                  <th
+                    scope="row"
+                    style={{
+                      padding: "16px",
+                      borderBottom: "1px solid #edf1f5",
+                      textAlign: "left",
+                      fontSize: "15px",
+                      fontWeight: 750,
+                      color: "#1f2937",
+                      verticalAlign: "top",
+                    }}
+                  >
+                    <span
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        flexWrap: "wrap",
+                      }}
+                    >
+                      {result.compoundName}
+                      {selected ? <span style={selectedBadgeStyle}>Selected</span> : null}
+                    </span>
+                  </th>
+                  <td style={cellStyle}>
+                    <MetricCell
+                      value={result.metrics.cmax.predicted}
+                      unit="mg/L"
+                      status={result.metrics.cmax.status}
+                    />
+                  </td>
+                  <td style={cellStyle}>
+                    <MetricCell
+                      value={result.metrics.tmax.predicted}
+                      unit="h"
+                      status={result.metrics.tmax.status}
+                    />
+                  </td>
+                  <td style={cellStyle}>
+                    <MetricCell
+                      value={result.metrics.auc.predicted}
+                      unit="mg*h/L"
+                      status={result.metrics.auc.status}
+                    />
+                  </td>
+                  <td style={cellStyle}>
+                    <MetricCell
+                      value={result.metrics.halfLife.predicted}
+                      unit="h"
+                      status={result.metrics.halfLife.status}
+                    />
+                  </td>
+                  <td style={cellStyle}>
+                    <StatusBadge status={result.overallStatus} />
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -234,4 +280,17 @@ const cellStyle: CSSProperties = {
   color: "#334155",
   lineHeight: 1.45,
   verticalAlign: "top",
+};
+
+const selectedBadgeStyle: CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  border: "1px solid #bfdbfe",
+  borderRadius: "999px",
+  background: "#ffffff",
+  color: "#1d4ed8",
+  fontSize: "11px",
+  fontWeight: 800,
+  lineHeight: 1.2,
+  padding: "3px 7px",
 };
