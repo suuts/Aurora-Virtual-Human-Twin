@@ -189,7 +189,10 @@ export function App() {
             validationResults={validationResults}
           />
         ) : (
-          <MaterialsAtlasView />
+          <MaterialsAtlasView
+            onSimulatorModeChange={setAppMode}
+            selectedSimulatorMode={appMode}
+          />
         )}
       </section>
     </main>

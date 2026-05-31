@@ -11,6 +11,7 @@ import {
   type VimanaGateStatusMap,
 } from "./vimanaHarnessModel";
 import { getVimanaHarness } from "./vimanaHarnessModel";
+import type { VimanaScenarioInputs } from "./vimanaScenarioModel";
 
 const STATUS_STYLES: Record<HarnessGateStatus, CSSProperties> = {
   Pass: {
@@ -65,26 +66,42 @@ const GATE_STATUS_OPTIONS: HarnessGateStatus[] = [
   "Fail",
 ];
 
-export function VimanaTestHarnessPanel() {
+export function VimanaTestHarnessPanel({
+  gateStatuses,
+  onGateStatusesChange,
+  onScenarioInputsChange,
+  scenarioInputs,
+}: {
+  gateStatuses?: VimanaGateStatusMap;
+  onGateStatusesChange?: (statuses: VimanaGateStatusMap) => void;
+  onScenarioInputsChange?: (inputs: VimanaScenarioInputs) => void;
+  scenarioInputs?: VimanaScenarioInputs;
+}) {
   const harness = getVimanaHarness();
   const [selectedGateName, setSelectedGateName] = useState(
     () => harness.gates[0]?.name ?? "",
   );
-  const [gateStatuses, setGateStatuses] = useState<VimanaGateStatusMap>(() =>
+  const [internalGateStatuses, setInternalGateStatuses] = useState<VimanaGateStatusMap>(() =>
     getDefaultVimanaGateStatuses(harness.gates),
   );
-  const decisionResult = evaluateVimanaDecision(gateStatuses, harness.gates);
+  const activeGateStatuses = gateStatuses ?? internalGateStatuses;
+  const decisionResult = evaluateVimanaDecision(activeGateStatuses, harness.gates);
+
+  function updateGateStatuses(statuses: VimanaGateStatusMap) {
+    setInternalGateStatuses(statuses);
+    onGateStatusesChange?.(statuses);
+  }
 
   function setGateStatus(gateName: string, status: HarnessGateStatus) {
     setSelectedGateName(gateName);
-    setGateStatuses((current) => ({
-      ...current,
+    updateGateStatuses({
+      ...activeGateStatuses,
       [gateName]: status,
-    }));
+    });
   }
 
   function resetGateStatuses() {
-    setGateStatuses(resetVimanaGateStatuses(harness.gates));
+    updateGateStatuses(resetVimanaGateStatuses(harness.gates));
     setSelectedGateName(harness.gates[0]?.name ?? "");
   }
 
@@ -141,7 +158,10 @@ export function VimanaTestHarnessPanel() {
       </section>
 
       <section style={{ marginBottom: "16px" }}>
-        <VimanaScenarioBuilderPanel />
+        <VimanaScenarioBuilderPanel
+          onScenarioInputsChange={onScenarioInputsChange}
+          scenarioInputs={scenarioInputs}
+        />
       </section>
 
       <section style={{ marginBottom: "16px" }}>
@@ -181,7 +201,7 @@ export function VimanaTestHarnessPanel() {
         <div style={{ display: "grid", gap: "12px" }}>
           {harness.gates.map((gate) => {
             const selected = gate.name === selectedGateName;
-            const currentStatus = getVimanaGateStatus(gateStatuses, gate.name);
+            const currentStatus = getVimanaGateStatus(activeGateStatuses, gate.name);
 
             return (
               <article

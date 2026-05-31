@@ -11,18 +11,30 @@ import {
 } from "./evidenceJsonModel";
 
 export function EvidenceJsonImportExportPanel({
+  importedEntries,
   initialImportedEntries = [],
+  onImportedEntriesChange,
 }: {
+  importedEntries?: ImportedEvidenceEntry[];
   initialImportedEntries?: ImportedEvidenceEntry[];
+  onImportedEntriesChange?: (entries: ImportedEvidenceEntry[]) => void;
 }) {
   const [jsonText, setJsonText] = useState("");
-  const [importedEntries, setImportedEntries] = useState<ImportedEvidenceEntry[]>(
+  const [internalImportedEntries, setInternalImportedEntries] = useState<
+    ImportedEvidenceEntry[]
+  >(
     initialImportedEntries,
   );
+  const activeImportedEntries = importedEntries ?? internalImportedEntries;
   const [message, setMessage] = useState(
     "No evidence supplied. Imported evidence will remain user-supplied and unverified.",
   );
-  const coverage = getEvidenceCoverageSummary(importedEntries);
+  const coverage = getEvidenceCoverageSummary(activeImportedEntries);
+
+  function updateImportedEntries(entries: ImportedEvidenceEntry[]) {
+    setInternalImportedEntries(entries);
+    onImportedEntriesChange?.(entries);
+  }
 
   function validateJson() {
     const result = validateEvidenceJson(jsonText);
@@ -42,19 +54,19 @@ export function EvidenceJsonImportExportPanel({
       return;
     }
 
-    setImportedEntries(result.entries);
+    updateImportedEntries(result.entries);
     setMessage(
       `Imported ${result.entries.length} user-supplied, unverified evidence entr${result.entries.length === 1 ? "y" : "ies"}.`,
     );
   }
 
   function clearEvidence() {
-    setImportedEntries(clearImportedEvidence());
+    updateImportedEntries(clearImportedEvidence());
     setMessage("Imported evidence cleared. No evidence supplied.");
   }
 
   function exportCurrentEvidence() {
-    setJsonText(exportEvidenceJson(importedEntries));
+    setJsonText(exportEvidenceJson(activeImportedEntries));
     setMessage("Current imported evidence JSON copied into the text area.");
   }
 
@@ -148,19 +160,19 @@ export function EvidenceJsonImportExportPanel({
         <div style={sectionHeaderStyle}>
           <h3 style={subheadingStyle}>Imported Evidence Entries</h3>
           <span style={statusBadgeStyle}>
-            {importedEntries.length === 0
+            {activeImportedEntries.length === 0
               ? "No evidence supplied"
               : "User-supplied / unverified"}
           </span>
         </div>
-        {importedEntries.length === 0 ? (
+        {activeImportedEntries.length === 0 ? (
           <p style={emptyStateStyle}>
             No imported evidence is currently supplied. Nothing here should be
             treated as validation evidence.
           </p>
         ) : (
           <div style={cardGridStyle}>
-            {importedEntries.map((entry, index) => (
+            {activeImportedEntries.map((entry, index) => (
               <article
                 key={`${formatEvidenceValue(entry.evidenceId)}-${index}`}
                 style={evidenceCardStyle}

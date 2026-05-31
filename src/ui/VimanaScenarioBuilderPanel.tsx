@@ -6,6 +6,7 @@ import {
   updateVimanaScenarioInput,
   vimanaScenarioInputDefinitions,
   type ScenarioSummary,
+  type VimanaScenarioInputs,
   type VimanaScenarioInputId,
   type VimanaScenarioInputValue,
 } from "./vimanaScenarioModel";
@@ -33,11 +34,23 @@ const SUMMARY_STYLES: Record<ScenarioSummary, CSSProperties> = {
   },
 };
 
-export function VimanaScenarioBuilderPanel() {
-  const [scenarioInputs, setScenarioInputs] = useState(() =>
+export function VimanaScenarioBuilderPanel({
+  onScenarioInputsChange,
+  scenarioInputs,
+}: {
+  onScenarioInputsChange?: (inputs: VimanaScenarioInputs) => void;
+  scenarioInputs?: VimanaScenarioInputs;
+}) {
+  const [internalScenarioInputs, setInternalScenarioInputs] = useState(() =>
     getDefaultVimanaScenarioInputs(),
   );
-  const scenarioResult = evaluateVimanaScenario(scenarioInputs);
+  const activeScenarioInputs = scenarioInputs ?? internalScenarioInputs;
+  const scenarioResult = evaluateVimanaScenario(activeScenarioInputs);
+
+  function updateScenarioInputs(inputs: VimanaScenarioInputs) {
+    setInternalScenarioInputs(inputs);
+    onScenarioInputsChange?.(inputs);
+  }
 
   function handleScenarioChange(
     id: VimanaScenarioInputId,
@@ -45,13 +58,13 @@ export function VimanaScenarioBuilderPanel() {
   ) {
     const value = event.target.value as VimanaScenarioInputValue;
 
-    setScenarioInputs((current) =>
-      updateVimanaScenarioInput(current, id, value),
+    updateScenarioInputs(
+      updateVimanaScenarioInput(activeScenarioInputs, id, value),
     );
   }
 
   function resetScenario() {
-    setScenarioInputs(resetVimanaScenarioInputs());
+    updateScenarioInputs(resetVimanaScenarioInputs());
   }
 
   return (
@@ -95,7 +108,7 @@ export function VimanaScenarioBuilderPanel() {
                 aria-label={definition.label}
                 onChange={(event) => handleScenarioChange(definition.id, event)}
                 style={selectStyle}
-                value={scenarioInputs[definition.id]}
+                value={activeScenarioInputs[definition.id]}
               >
                 {definition.options.map((option) => (
                   <option key={option} value={option}>

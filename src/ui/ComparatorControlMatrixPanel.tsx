@@ -5,6 +5,7 @@ import {
   getDefaultComparatorStatusMap,
   type ComparatorControlId,
   type ComparatorPlanningStatus,
+  type ComparatorStatusMap,
 } from "./comparatorControlMatrixModel";
 
 const STATUS_STYLES: Record<ComparatorPlanningStatus, CSSProperties> = {
@@ -35,11 +36,23 @@ const STATUS_STYLES: Record<ComparatorPlanningStatus, CSSProperties> = {
   },
 };
 
-export function ComparatorControlMatrixPanel() {
+export function ComparatorControlMatrixPanel({
+  onPlanningStatusesChange,
+  planningStatuses,
+}: {
+  onPlanningStatusesChange?: (statuses: ComparatorStatusMap) => void;
+  planningStatuses?: ComparatorStatusMap;
+}) {
   const matrix = getComparatorControlMatrix();
-  const [planningStatuses, setPlanningStatuses] = useState(() =>
+  const [internalPlanningStatuses, setInternalPlanningStatuses] = useState(() =>
     getDefaultComparatorStatusMap(matrix.controls),
   );
+  const activePlanningStatuses = planningStatuses ?? internalPlanningStatuses;
+
+  function updatePlanningStatuses(statuses: ComparatorStatusMap) {
+    setInternalPlanningStatuses(statuses);
+    onPlanningStatusesChange?.(statuses);
+  }
 
   function setPlanningStatus(
     id: ComparatorControlId,
@@ -47,10 +60,10 @@ export function ComparatorControlMatrixPanel() {
   ) {
     const status = event.target.value as ComparatorPlanningStatus;
 
-    setPlanningStatuses((current) => ({
-      ...current,
+    updatePlanningStatuses({
+      ...activePlanningStatuses,
       [id]: status,
-    }));
+    });
   }
 
   return (
@@ -91,7 +104,7 @@ export function ComparatorControlMatrixPanel() {
             </thead>
             <tbody>
               {matrix.controls.map((control) => {
-                const status = planningStatuses[control.id];
+                const status = activePlanningStatuses[control.id];
 
                 return (
                   <tr key={control.id}>

@@ -10,10 +10,31 @@ import {
   type RuleSet,
 } from "./materialsAtlasModel";
 import { ComparatorControlMatrixPanel } from "./ComparatorControlMatrixPanel";
+import { EvidenceToGateReviewPanel } from "./EvidenceToGateReviewPanel";
 import { EvidenceInputSchemaPanel } from "./EvidenceInputSchemaPanel";
 import { EvidenceJsonImportExportPanel } from "./EvidenceJsonImportExportPanel";
+import type { ImportedEvidenceEntry } from "./evidenceJsonModel";
 import { MaterialsFailurePathwayPanel } from "./MaterialsFailurePathwayPanel";
+import { ReviewReportExportPanel } from "./ReviewReportExportPanel";
+import { SessionSaveReviewBundlePanel } from "./SessionSaveReviewBundlePanel";
 import { VimanaTestHarnessPanel } from "./VimanaTestHarnessPanel";
+import type { AppMode } from "./selectionModel";
+import {
+  getDefaultComparatorStatusMap,
+  type ComparatorStatusMap,
+} from "./comparatorControlMatrixModel";
+import {
+  getDefaultVimanaScenarioInputs,
+  type VimanaScenarioInputs,
+} from "./vimanaScenarioModel";
+import {
+  getDefaultVimanaGateStatuses,
+  type VimanaGateStatusMap,
+} from "./vimanaHarnessModel";
+import {
+  getEvidenceGateReviewSummaries,
+  type PlanningSessionState,
+} from "./sessionBundleModel";
 
 const DECISION_STYLES: Record<DecisionStatus, CSSProperties> = {
   Advance: {
@@ -58,16 +79,58 @@ function DecisionBadge({ status }: { status: DecisionStatus }) {
   );
 }
 
-export function MaterialsAtlasView() {
+export function MaterialsAtlasView({
+  onSimulatorModeChange,
+  selectedSimulatorMode = "materials-atlas",
+}: {
+  onSimulatorModeChange?: (mode: AppMode) => void;
+  selectedSimulatorMode?: AppMode;
+}) {
   const [selectedMaterialId, setSelectedMaterialId] = useState<MaterialFamilyId>(
     () => getDefaultSelectedMaterialId(),
   );
   const [selectedRuleId, setSelectedRuleId] = useState<RuleSet["id"]>("clarus");
+  const [importedEvidenceEntries, setImportedEvidenceEntries] = useState<
+    ImportedEvidenceEntry[]
+  >([]);
+  const [gateStatuses, setGateStatuses] = useState<VimanaGateStatusMap>(() =>
+    getDefaultVimanaGateStatuses(),
+  );
+  const [scenarioInputs, setScenarioInputs] = useState<VimanaScenarioInputs>(() =>
+    getDefaultVimanaScenarioInputs(),
+  );
+  const [comparatorStatuses, setComparatorStatuses] = useState<ComparatorStatusMap>(
+    () => getDefaultComparatorStatusMap(),
+  );
+  const [reviewerNotes, setReviewerNotes] = useState<Record<string, string>>({});
   const selectedMaterial = getMaterialFamilyById(selectedMaterialId);
   const selectedRule =
     clarusLimenFluxusRules.find((rule) => rule.id === selectedRuleId) ??
     clarusLimenFluxusRules[0];
   const fateLedger = getMaterialFateLedger();
+  const currentSession: PlanningSessionState = {
+    selectedSimulatorMode,
+    selectedMaterial: selectedMaterialId,
+    selectedRuleFilter: selectedRuleId,
+    gateStatuses,
+    scenarioInputs,
+    comparatorStatuses,
+    evidenceEntries: importedEvidenceEntries,
+    reviewerNotes,
+    suggestedReviewSummaries:
+      getEvidenceGateReviewSummaries(importedEvidenceEntries),
+  };
+
+  function restorePlanningSession(session: PlanningSessionState) {
+    onSimulatorModeChange?.(session.selectedSimulatorMode);
+    setSelectedMaterialId(session.selectedMaterial);
+    setSelectedRuleId(session.selectedRuleFilter);
+    setGateStatuses(session.gateStatuses);
+    setScenarioInputs(session.scenarioInputs);
+    setComparatorStatuses(session.comparatorStatuses);
+    setImportedEvidenceEntries(session.evidenceEntries);
+    setReviewerNotes(session.reviewerNotes);
+  }
 
   return (
     <div style={{ display: "grid", gap: "18px" }}>
@@ -206,11 +269,30 @@ export function MaterialsAtlasView() {
 
       <MaterialsFailurePathwayPanel material={selectedMaterial} />
 
-      <ComparatorControlMatrixPanel />
+      <ComparatorControlMatrixPanel
+        onPlanningStatusesChange={setComparatorStatuses}
+        planningStatuses={comparatorStatuses}
+      />
 
       <EvidenceInputSchemaPanel />
 
-      <EvidenceJsonImportExportPanel />
+      <EvidenceJsonImportExportPanel
+        importedEntries={importedEvidenceEntries}
+        onImportedEntriesChange={setImportedEvidenceEntries}
+      />
+
+      <EvidenceToGateReviewPanel
+        importedEntries={importedEvidenceEntries}
+        onReviewerNotesChange={setReviewerNotes}
+        reviewerNotes={reviewerNotes}
+      />
+
+      <SessionSaveReviewBundlePanel
+        onRestoreSession={restorePlanningSession}
+        session={currentSession}
+      />
+
+      <ReviewReportExportPanel session={currentSession} />
 
       <section aria-labelledby="fate-ledger-title" style={panelStyle}>
         <h2 id="fate-ledger-title" style={sectionTitleStyle}>
@@ -231,7 +313,12 @@ export function MaterialsAtlasView() {
         </div>
       </section>
 
-      <VimanaTestHarnessPanel />
+      <VimanaTestHarnessPanel
+        gateStatuses={gateStatuses}
+        onGateStatusesChange={setGateStatuses}
+        onScenarioInputsChange={setScenarioInputs}
+        scenarioInputs={scenarioInputs}
+      />
     </div>
   );
 }
