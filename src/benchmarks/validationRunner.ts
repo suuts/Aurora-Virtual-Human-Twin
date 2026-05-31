@@ -17,7 +17,13 @@ import {
   getTmax,
 } from "../core/pkMetrics";
 import { adult70KgEducationalPhysiology } from "../core/physiology";
-import { mvpCompoundDefinitions, mvpPanelBenchmarks } from "./mvpPanel";
+import {
+  type BenchmarkPanelId,
+  getBenchmarkPanel,
+  mvp12PanelBenchmarks,
+  mvpCompoundDefinitions,
+  mvpPanelBenchmarks,
+} from "./mvpPanel";
 import {
   statusFromAbsoluteTimeError,
   statusFromFoldError,
@@ -45,7 +51,28 @@ function summarizeOverallStatus(
   if (metrics.some((metric) => metric.status === "warn")) {
     return "warn";
   }
-  return "pass";
+  if (metrics.some((metric) => metric.status === "pass")) {
+    return "pass";
+  }
+
+  return "not-evaluated";
+}
+
+function notEvaluatedMetricResult(
+  metric: ValidationMetricName,
+  target: BenchmarkMetricTarget,
+  predicted: number | null,
+): ValidationMetricResult {
+  return {
+    metric,
+    label: metricLabel(metric),
+    predicted,
+    observed: null,
+    unit: target.unit,
+    status: "not-evaluated",
+    message:
+      "No educational target was supplied for this metric; it is reported as not evaluated.",
+  };
 }
 
 function unavailableMetricResult(
@@ -53,6 +80,10 @@ function unavailableMetricResult(
   target: BenchmarkMetricTarget,
   message: string,
 ): ValidationMetricResult {
+  if (target.value === null) {
+    return notEvaluatedMetricResult(metric, target, null);
+  }
+
   return {
     metric,
     label: metricLabel(metric),
@@ -64,27 +95,34 @@ function unavailableMetricResult(
   };
 }
 
+function failedMetricResult(
+  metric: ValidationMetricName,
+  target: BenchmarkMetricTarget,
+  message: string,
+): ValidationMetricResult {
+  return {
+    metric,
+    label: metricLabel(metric),
+    predicted: null,
+    observed: target.value,
+    unit: target.unit,
+    status: "fail",
+    message,
+  };
+}
+
 function compareFoldBasedMetric(
   metric: ValidationMetricName,
   predicted: number | null,
   target: BenchmarkMetricTarget,
   benchmark: BenchmarkDefinition,
 ): ValidationMetricResult {
-  if (predicted === null) {
-    return unavailableMetricResult(metric, target, "Predicted metric was unavailable.");
+  if (target.value === null) {
+    return notEvaluatedMetricResult(metric, target, predicted);
   }
 
-  if (target.value === null) {
-    return {
-      metric,
-      label: metricLabel(metric),
-      predicted,
-      observed: null,
-      unit: target.unit,
-      status: "warn",
-      message:
-        "No educational target was supplied for this metric; the prediction is reported without pass/fail interpretation.",
-    };
+  if (predicted === null) {
+    return unavailableMetricResult(metric, target, "Predicted metric was unavailable.");
   }
 
   const metricFoldError = foldError(predicted, target.value);
@@ -108,16 +146,7 @@ function compareTmaxMetric(
   benchmark: BenchmarkDefinition,
 ): ValidationMetricResult {
   if (target.value === null) {
-    return {
-      metric: "tmax",
-      label: metricLabel("tmax"),
-      predicted,
-      observed: null,
-      unit: target.unit,
-      status: "warn",
-      message:
-        "No educational target was supplied for Tmax; the prediction is reported without pass/fail interpretation.",
-    };
+    return notEvaluatedMetricResult("tmax", target, predicted);
   }
 
   const absoluteError = Math.abs(predicted - target.value);
@@ -139,19 +168,6 @@ function buildErrorResult(
   benchmark: BenchmarkDefinition,
   error: string,
 ): BenchmarkRunResult {
-  const cmax = unavailableMetricResult(
-    "cmax",
-    benchmark.targetMetrics.cmaxMgPerL,
-    error,
-  );
-  const tmax = unavailableMetricResult("tmax", benchmark.targetMetrics.tmaxH, error);
-  const auc = unavailableMetricResult("auc", benchmark.targetMetrics.aucMgHPerL, error);
-  const halfLife = unavailableMetricResult(
-    "halfLife",
-    benchmark.targetMetrics.terminalHalfLifeH,
-    error,
-  );
-
   return {
     benchmarkId: benchmark.id,
     compoundId: benchmark.compoundId,
@@ -160,10 +176,14 @@ function buildErrorResult(
     doseMg: benchmark.doseMg,
     overallStatus: "fail",
     metrics: {
-      cmax,
-      tmax,
-      auc,
-      halfLife,
+      cmax: failedMetricResult("cmax", benchmark.targetMetrics.cmaxMgPerL, error),
+      tmax: failedMetricResult("tmax", benchmark.targetMetrics.tmaxH, error),
+      auc: failedMetricResult("auc", benchmark.targetMetrics.aucMgHPerL, error),
+      halfLife: failedMetricResult(
+        "halfLife",
+        benchmark.targetMetrics.terminalHalfLifeH,
+        error,
+      ),
     },
     curve: null,
     mechanismsTested: benchmark.mechanismsTested,
@@ -174,7 +194,9 @@ function buildErrorResult(
   };
 }
 
-export function computePKMetricSummary(curve: NonNullable<BenchmarkRunResult["curve"]>): PKMetricSummary {
+export function computePKMetricSummary(
+  curve: NonNullable<BenchmarkRunResult["curve"]>,
+): PKMetricSummary {
   return {
     cmaxMgPerL: getCmax(curve),
     tmaxH: getTmax(curve),
@@ -258,6 +280,14 @@ export function runValidationPanel(
   return benchmarks.map((benchmark) => runBenchmark(benchmark, compoundDefinitions));
 }
 
+export function runBenchmarkPanel(panelId: BenchmarkPanelId): BenchmarkRunResult[] {
+  return runValidationPanel(getBenchmarkPanel(panelId), mvpCompoundDefinitions);
+}
+
 export function runMvpValidationPanel(): BenchmarkRunResult[] {
   return runValidationPanel(mvpPanelBenchmarks, mvpCompoundDefinitions);
+}
+
+export function runMvp12ValidationPanel(): BenchmarkRunResult[] {
+  return runValidationPanel(mvp12PanelBenchmarks, mvpCompoundDefinitions);
 }

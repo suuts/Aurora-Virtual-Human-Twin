@@ -1,10 +1,20 @@
-import { runMvpValidationPanel } from "./benchmarks/validationRunner";
+import { useMemo, useState } from "react";
+import {
+  benchmarkPanelOptions,
+  type BenchmarkPanelId,
+} from "./benchmarks/mvpPanel";
+import { runBenchmarkPanel } from "./benchmarks/validationRunner";
 import { ContextOfUseBanner } from "./ui/ContextOfUseBanner";
 import { ValidationDashboard } from "./ui/ValidationDashboard";
 
-const validationResults = runMvpValidationPanel();
-
 export function App() {
+  const [selectedPanelId, setSelectedPanelId] =
+    useState<BenchmarkPanelId>("mvp-3");
+  const validationResults = useMemo(
+    () => runBenchmarkPanel(selectedPanelId),
+    [selectedPanelId],
+  );
+
   return (
     <main
       style={{
@@ -44,8 +54,9 @@ export function App() {
             }}
           >
             Sprint 1 status: the deterministic headless PBPK validation core is
-            wired into this demo view using the three starter educational
-            benchmarks.
+            wired into this demo view. Sprint 2 adds selectable educational
+            benchmark panels while keeping the model transparent and
+            non-clinical.
           </p>
         </header>
 
@@ -97,12 +108,83 @@ export function App() {
               Benchmark Notes
             </h2>
             <p style={{ margin: 0, color: "#475569", fontSize: "15px", lineHeight: 1.55 }}>
-              Acetaminophen, midazolam, and warfarin are starter educational
-              benchmarks. Broad targets are used for software validation, not
-              medical prediction.
+              Acetaminophen, midazolam, and warfarin are the starter MVP-3
+              educational benchmarks. MVP-12 expands the teaching panel, and
+              its broad targets are for software validation, not medical
+              prediction.
             </p>
           </section>
         </div>
+
+        <section
+          aria-label="Benchmark panel selection"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "16px",
+            marginBottom: "18px",
+            padding: "14px",
+            background: "#ffffff",
+            border: "1px solid #d8dee6",
+            borderRadius: "8px",
+            boxShadow: "0 8px 24px rgba(15, 23, 42, 0.06)",
+            flexWrap: "wrap",
+          }}
+        >
+          <div>
+            <h2 style={{ margin: "0 0 4px", fontSize: "17px", lineHeight: 1.3 }}>
+              Benchmark Dataset
+            </h2>
+            <p style={{ margin: 0, color: "#64748b", fontSize: "14px", lineHeight: 1.45 }}>
+              Choose which educational validation panel to run in this static
+              demo view.
+            </p>
+          </div>
+          <div
+            role="group"
+            aria-label="Benchmark dataset"
+            style={{
+              display: "inline-flex",
+              gap: "6px",
+              padding: "4px",
+              background: "#edf2f7",
+              border: "1px solid #d8dee6",
+              borderRadius: "8px",
+              flexWrap: "wrap",
+            }}
+          >
+            {benchmarkPanelOptions.map((option) => {
+              const selected = option.id === selectedPanelId;
+
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={selected}
+                  title={option.description}
+                  onClick={() => setSelectedPanelId(option.id)}
+                  style={{
+                    border: "1px solid",
+                    borderColor: selected ? "#2563eb" : "transparent",
+                    borderRadius: "6px",
+                    background: selected ? "#ffffff" : "transparent",
+                    color: selected ? "#1d4ed8" : "#334155",
+                    cursor: "pointer",
+                    fontSize: "14px",
+                    fontWeight: 750,
+                    padding: "8px 12px",
+                    boxShadow: selected
+                      ? "0 2px 8px rgba(37, 99, 235, 0.14)"
+                      : "none",
+                  }}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
         <ValidationDashboard results={validationResults} />
       </section>

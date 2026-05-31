@@ -1,0 +1,722 @@
+[
+  {
+    "id": "mvp-atenolol-oral-50mg",
+    "compoundId": "atenolol",
+    "compoundName": "Atenolol",
+    "route": "oral",
+    "doseMg": 50,
+    "simulationSettings": {
+      "route": "oral",
+      "doseMg": 50,
+      "durationH": 48,
+      "timeStepH": 0.01,
+      "outputIntervalH": 0.1
+    },
+    "targetMetrics": {
+      "cmaxMgPerL": {
+        "value": 0.85,
+        "unit": "mg/L",
+        "educationalRange": [0.25, 2],
+        "note": "Broad educational oral peak target for software validation only."
+      },
+      "tmaxH": {
+        "value": 1.3,
+        "unit": "h",
+        "educationalRange": [0.5, 4],
+        "note": "Broad educational peak-time target for first-order absorption."
+      },
+      "aucMgHPerL": {
+        "value": null,
+        "unit": "mg*h/L",
+        "educationalRange": [1, 8],
+        "note": "AUC target is intentionally not evaluated in this starter benchmark."
+      },
+      "terminalHalfLifeH": {
+        "value": 1,
+        "unit": "h",
+        "educationalRange": [0.5, 4],
+        "note": "Broad educational terminal slope target from the simplified model."
+      }
+    },
+    "tolerances": {
+      "foldErrorPassThreshold": 2,
+      "foldErrorWarnThreshold": 4,
+      "absoluteTimePassThresholdH": 1,
+      "absoluteTimeWarnThresholdH": 3
+    },
+    "mechanismsTested": [
+      "oral absorption from gut depot",
+      "renal clearance",
+      "limited brain distribution",
+      "perfusion-limited tissue exchange"
+    ],
+    "contextOfUse": "Educational PBPK validation benchmark only. Not medical advice, not dosing guidance, and not a clinical or regulatory decision tool.",
+    "sourceQuality": "Synthetic broad educational target range chosen for deterministic software validation, not for medical prediction.",
+    "warnings": [
+      "Educational simulation only.",
+      "Not medical advice.",
+      "Not dosing guidance.",
+      "Not clinically validated."
+    ]
+  },
+  {
+    "id": "mvp-metformin-oral-500mg",
+    "compoundId": "metformin",
+    "compoundName": "Metformin",
+    "route": "oral",
+    "doseMg": 500,
+    "simulationSettings": {
+      "route": "oral",
+      "doseMg": 500,
+      "durationH": 36,
+      "timeStepH": 0.01,
+      "outputIntervalH": 0.1
+    },
+    "targetMetrics": {
+      "cmaxMgPerL": {
+        "value": 4,
+        "unit": "mg/L",
+        "educationalRange": [1, 10],
+        "note": "Broad educational oral peak target for software validation only."
+      },
+      "tmaxH": {
+        "value": 1,
+        "unit": "h",
+        "educationalRange": [0.5, 4],
+        "note": "Broad educational peak-time target for first-order absorption."
+      },
+      "aucMgHPerL": {
+        "value": 12,
+        "unit": "mg*h/L",
+        "educationalRange": [4, 35],
+        "note": "Broad educational exposure target; not a clinical claim."
+      },
+      "terminalHalfLifeH": {
+        "value": 1.2,
+        "unit": "h",
+        "educationalRange": [0.5, 4],
+        "note": "Broad educational terminal slope target from the simplified model."
+      }
+    },
+    "tolerances": {
+      "foldErrorPassThreshold": 2,
+      "foldErrorWarnThreshold": 4,
+      "absoluteTimePassThresholdH": 1,
+      "absoluteTimeWarnThresholdH": 3
+    },
+    "mechanismsTested": [
+      "oral absorption from gut depot",
+      "renal clearance",
+      "limited hepatic clearance",
+      "perfusion-limited tissue exchange"
+    ],
+    "contextOfUse": "Educational PBPK validation benchmark only. Not medical advice, not dosing guidance, and not a clinical or regulatory decision tool.",
+    "sourceQuality": "Synthetic broad educational target range chosen for deterministic software validation, not for medical prediction.",
+    "warnings": [
+      "Educational simulation only.",
+      "Not medical advice.",
+      "Not dosing guidance.",
+      "Not clinically validated."
+    ]
+  },
+  {
+    "id": "mvp-propranolol-oral-40mg",
+    "compoundId": "propranolol",
+    "compoundName": "Propranolol",
+    "route": "oral",
+    "doseMg": 40,
+    "simulationSettings": {
+      "route": "oral",
+      "doseMg": 40,
+      "durationH": 24,
+      "timeStepH": 0.01,
+      "outputIntervalH": 0.05
+    },
+    "targetMetrics": {
+      "cmaxMgPerL": {
+        "value": 0.13,
+        "unit": "mg/L",
+        "educationalRange": [0.03, 0.4],
+        "note": "Broad educational oral peak target for a high-partition compound example."
+      },
+      "tmaxH": {
+        "value": 0.75,
+        "unit": "h",
+        "educationalRange": [0.25, 3],
+        "note": "Broad educational peak-time target for first-order absorption."
+      },
+      "aucMgHPerL": {
+        "value": null,
+        "unit": "mg*h/L",
+        "educationalRange": [0.1, 2],
+        "note": "AUC target is intentionally not evaluated in this starter benchmark."
+      },
+      "terminalHalfLifeH": {
+        "value": 1.8,
+        "unit": "h",
+        "educationalRange": [0.5, 6],
+        "note": "Broad educational terminal slope target from the simplified model."
+      }
+    },
+    "tolerances": {
+      "foldErrorPassThreshold": 2,
+      "foldErrorWarnThreshold": 4,
+      "absoluteTimePassThresholdH": 1,
+      "absoluteTimeWarnThresholdH": 3
+    },
+    "mechanismsTested": [
+      "oral absorption from gut depot",
+      "hepatic clearance",
+      "brain partitioning",
+      "perfusion-limited tissue exchange"
+    ],
+    "contextOfUse": "Educational PBPK validation benchmark only. Not medical advice, not dosing guidance, and not a clinical or regulatory decision tool.",
+    "sourceQuality": "Synthetic broad educational target range chosen for deterministic software validation, not for medical prediction.",
+    "warnings": [
+      "Educational simulation only.",
+      "Not medical advice.",
+      "Not dosing guidance.",
+      "Not clinically validated."
+    ]
+  },
+  {
+    "id": "mvp-midazolam-iv-2mg",
+    "compoundId": "midazolam",
+    "compoundName": "Midazolam",
+    "route": "iv",
+    "doseMg": 2,
+    "simulationSettings": {
+      "route": "iv",
+      "doseMg": 2,
+      "durationH": 12,
+      "timeStepH": 0.0025,
+      "outputIntervalH": 0.025
+    },
+    "targetMetrics": {
+      "cmaxMgPerL": {
+        "value": 0.65,
+        "unit": "mg/L",
+        "educationalRange": [0.05, 0.8],
+        "note": "Broad educational IV peak target for a central bolus start."
+      },
+      "tmaxH": {
+        "value": 0,
+        "unit": "h",
+        "educationalRange": [0, 0.25],
+        "note": "For this educational IV benchmark, the maximum is expected at the first sampled point."
+      },
+      "aucMgHPerL": {
+        "value": 0.11,
+        "unit": "mg*h/L",
+        "educationalRange": [0.03, 0.2],
+        "note": "Broad educational exposure target, not a clinical reference."
+      },
+      "terminalHalfLifeH": {
+        "value": 1.8,
+        "unit": "h",
+        "educationalRange": [0.5, 5],
+        "note": "Broad educational terminal slope target from simplified distribution and clearance."
+      }
+    },
+    "tolerances": {
+      "foldErrorPassThreshold": 2,
+      "foldErrorWarnThreshold": 4,
+      "absoluteTimePassThresholdH": 0.25,
+      "absoluteTimeWarnThresholdH": 1
+    },
+    "mechanismsTested": [
+      "IV central input",
+      "hepatic clearance",
+      "brain partitioning",
+      "perfusion-limited tissue exchange"
+    ],
+    "contextOfUse": "Educational PBPK validation benchmark only. Not medical advice, not dosing guidance, and not a clinical or regulatory decision tool.",
+    "sourceQuality": "Synthetic broad educational target range chosen for deterministic software validation, not for medical prediction.",
+    "warnings": [
+      "Educational simulation only.",
+      "Not medical advice.",
+      "Not dosing guidance.",
+      "Not clinically validated."
+    ]
+  },
+  {
+    "id": "mvp-warfarin-oral-5mg",
+    "compoundId": "warfarin",
+    "compoundName": "Warfarin",
+    "route": "oral",
+    "doseMg": 5,
+    "simulationSettings": {
+      "route": "oral",
+      "doseMg": 5,
+      "durationH": 120,
+      "timeStepH": 0.01,
+      "outputIntervalH": 0.25
+    },
+    "targetMetrics": {
+      "cmaxMgPerL": {
+        "value": 0.55,
+        "unit": "mg/L",
+        "educationalRange": [0.15, 1.2],
+        "note": "Broad educational oral peak target for a low-dose, slow-clearance example."
+      },
+      "tmaxH": {
+        "value": 6,
+        "unit": "h",
+        "educationalRange": [1, 8],
+        "note": "Broad educational peak-time target for slower first-order absorption."
+      },
+      "aucMgHPerL": {
+        "value": null,
+        "unit": "mg*h/L",
+        "educationalRange": [5, 80],
+        "note": "AUC target is intentionally not evaluated in this starter benchmark."
+      },
+      "terminalHalfLifeH": {
+        "value": 26,
+        "unit": "h",
+        "educationalRange": [10, 70],
+        "note": "Broad educational terminal slope target for a slow-clearance compound."
+      }
+    },
+    "tolerances": {
+      "foldErrorPassThreshold": 2,
+      "foldErrorWarnThreshold": 4,
+      "absoluteTimePassThresholdH": 2,
+      "absoluteTimeWarnThresholdH": 6
+    },
+    "mechanismsTested": [
+      "oral absorption from gut depot",
+      "slow hepatic clearance",
+      "renal clearance",
+      "low brain partitioning"
+    ],
+    "contextOfUse": "Educational PBPK validation benchmark only. Not medical advice, not dosing guidance, and not a clinical or regulatory decision tool.",
+    "sourceQuality": "Synthetic broad educational target range chosen for deterministic software validation, not for medical prediction.",
+    "warnings": [
+      "Educational simulation only.",
+      "Not medical advice.",
+      "Not dosing guidance.",
+      "Not clinically validated."
+    ]
+  },
+  {
+    "id": "mvp-diazepam-oral-10mg",
+    "compoundId": "diazepam",
+    "compoundName": "Diazepam",
+    "route": "oral",
+    "doseMg": 10,
+    "simulationSettings": {
+      "route": "oral",
+      "doseMg": 10,
+      "durationH": 120,
+      "timeStepH": 0.01,
+      "outputIntervalH": 0.25
+    },
+    "targetMetrics": {
+      "cmaxMgPerL": {
+        "value": 0.1,
+        "unit": "mg/L",
+        "educationalRange": [0.03, 0.3],
+        "note": "Broad educational oral peak target for a high-partition compound example."
+      },
+      "tmaxH": {
+        "value": 4,
+        "unit": "h",
+        "educationalRange": [1, 8],
+        "note": "Broad educational peak-time target for slower distribution."
+      },
+      "aucMgHPerL": {
+        "value": null,
+        "unit": "mg*h/L",
+        "educationalRange": [1, 20],
+        "note": "AUC target is intentionally not evaluated in this starter benchmark."
+      },
+      "terminalHalfLifeH": {
+        "value": 53,
+        "unit": "h",
+        "educationalRange": [15, 120],
+        "note": "Broad educational terminal slope target from the simplified model."
+      }
+    },
+    "tolerances": {
+      "foldErrorPassThreshold": 2,
+      "foldErrorWarnThreshold": 4,
+      "absoluteTimePassThresholdH": 2,
+      "absoluteTimeWarnThresholdH": 6
+    },
+    "mechanismsTested": [
+      "oral absorption from gut depot",
+      "hepatic clearance",
+      "high tissue partitioning",
+      "brain partitioning"
+    ],
+    "contextOfUse": "Educational PBPK validation benchmark only. Not medical advice, not dosing guidance, and not a clinical or regulatory decision tool.",
+    "sourceQuality": "Synthetic broad educational target range chosen for deterministic software validation, not for medical prediction.",
+    "warnings": [
+      "Educational simulation only.",
+      "Not medical advice.",
+      "Not dosing guidance.",
+      "Not clinically validated."
+    ]
+  },
+  {
+    "id": "mvp-fexofenadine-oral-120mg",
+    "compoundId": "fexofenadine",
+    "compoundName": "Fexofenadine",
+    "route": "oral",
+    "doseMg": 120,
+    "simulationSettings": {
+      "route": "oral",
+      "doseMg": 120,
+      "durationH": 48,
+      "timeStepH": 0.01,
+      "outputIntervalH": 0.1
+    },
+    "targetMetrics": {
+      "cmaxMgPerL": {
+        "value": 1.4,
+        "unit": "mg/L",
+        "educationalRange": [0.3, 4],
+        "note": "Broad educational oral peak target for software validation only."
+      },
+      "tmaxH": {
+        "value": 2,
+        "unit": "h",
+        "educationalRange": [0.5, 5],
+        "note": "Broad educational peak-time target for first-order absorption."
+      },
+      "aucMgHPerL": {
+        "value": null,
+        "unit": "mg*h/L",
+        "educationalRange": [2, 25],
+        "note": "AUC target is intentionally not evaluated in this starter benchmark."
+      },
+      "terminalHalfLifeH": {
+        "value": 2,
+        "unit": "h",
+        "educationalRange": [0.75, 8],
+        "note": "Broad educational terminal slope target from the simplified model."
+      }
+    },
+    "tolerances": {
+      "foldErrorPassThreshold": 2,
+      "foldErrorWarnThreshold": 4,
+      "absoluteTimePassThresholdH": 1,
+      "absoluteTimeWarnThresholdH": 3
+    },
+    "mechanismsTested": [
+      "oral absorption from gut depot",
+      "renal clearance",
+      "limited brain distribution",
+      "perfusion-limited tissue exchange"
+    ],
+    "contextOfUse": "Educational PBPK validation benchmark only. Not medical advice, not dosing guidance, and not a clinical or regulatory decision tool.",
+    "sourceQuality": "Synthetic broad educational target range chosen for deterministic software validation, not for medical prediction.",
+    "warnings": [
+      "Educational simulation only.",
+      "Not medical advice.",
+      "Not dosing guidance.",
+      "Not clinically validated."
+    ]
+  },
+  {
+    "id": "mvp-digoxin-oral-0-25mg",
+    "compoundId": "digoxin",
+    "compoundName": "Digoxin",
+    "route": "oral",
+    "doseMg": 0.25,
+    "simulationSettings": {
+      "route": "oral",
+      "doseMg": 0.25,
+      "durationH": 72,
+      "timeStepH": 0.01,
+      "outputIntervalH": 0.1
+    },
+    "targetMetrics": {
+      "cmaxMgPerL": {
+        "value": 0.003,
+        "unit": "mg/L",
+        "educationalRange": [0.0008, 0.008],
+        "note": "Broad educational low-dose oral peak target for software validation only."
+      },
+      "tmaxH": {
+        "value": 2.7,
+        "unit": "h",
+        "educationalRange": [0.5, 6],
+        "note": "Broad educational peak-time target for first-order absorption."
+      },
+      "aucMgHPerL": {
+        "value": null,
+        "unit": "mg*h/L",
+        "educationalRange": [0.005, 0.1],
+        "note": "AUC target is intentionally not evaluated in this starter benchmark."
+      },
+      "terminalHalfLifeH": {
+        "value": 5,
+        "unit": "h",
+        "educationalRange": [1, 15],
+        "note": "Broad educational terminal slope target from the simplified model."
+      }
+    },
+    "tolerances": {
+      "foldErrorPassThreshold": 2,
+      "foldErrorWarnThreshold": 4,
+      "absoluteTimePassThresholdH": 1,
+      "absoluteTimeWarnThresholdH": 4
+    },
+    "mechanismsTested": [
+      "oral absorption from gut depot",
+      "renal clearance",
+      "tissue partitioning",
+      "perfusion-limited tissue exchange"
+    ],
+    "contextOfUse": "Educational PBPK validation benchmark only. Not medical advice, not dosing guidance, and not a clinical or regulatory decision tool.",
+    "sourceQuality": "Synthetic broad educational target range chosen for deterministic software validation, not for medical prediction.",
+    "warnings": [
+      "Educational simulation only.",
+      "Not medical advice.",
+      "Not dosing guidance.",
+      "Not clinically validated."
+    ]
+  },
+  {
+    "id": "mvp-acetaminophen-oral-1000mg",
+    "compoundId": "acetaminophen",
+    "compoundName": "Acetaminophen",
+    "route": "oral",
+    "doseMg": 1000,
+    "simulationSettings": {
+      "route": "oral",
+      "doseMg": 1000,
+      "durationH": 24,
+      "timeStepH": 0.0025,
+      "outputIntervalH": 0.05
+    },
+    "targetMetrics": {
+      "cmaxMgPerL": {
+        "value": 16,
+        "unit": "mg/L",
+        "educationalRange": [6, 24],
+        "note": "Broad educational target for a simple oral exposure shape, not a clinical reference interval."
+      },
+      "tmaxH": {
+        "value": 0.8,
+        "unit": "h",
+        "educationalRange": [0.3, 3],
+        "note": "Broad educational peak-time target for first-order absorption."
+      },
+      "aucMgHPerL": {
+        "value": 55,
+        "unit": "mg*h/L",
+        "educationalRange": [20, 90],
+        "note": "Broad educational exposure target; not a clinical claim."
+      },
+      "terminalHalfLifeH": {
+        "value": 1.5,
+        "unit": "h",
+        "educationalRange": [1.5, 6],
+        "note": "Broad educational terminal slope target from the simplified model."
+      }
+    },
+    "tolerances": {
+      "foldErrorPassThreshold": 2,
+      "foldErrorWarnThreshold": 4,
+      "absoluteTimePassThresholdH": 1,
+      "absoluteTimeWarnThresholdH": 3
+    },
+    "mechanismsTested": [
+      "oral absorption from gut depot",
+      "hepatic clearance",
+      "renal clearance",
+      "perfusion-limited tissue exchange"
+    ],
+    "contextOfUse": "Educational PBPK validation benchmark only. Not medical advice, not dosing guidance, and not a clinical or regulatory decision tool.",
+    "sourceQuality": "Synthetic broad educational target range chosen for deterministic software validation, not for medical prediction.",
+    "warnings": [
+      "Educational simulation only.",
+      "Not medical advice.",
+      "Not dosing guidance.",
+      "Not clinically validated."
+    ]
+  },
+  {
+    "id": "mvp-haloperidol-oral-5mg",
+    "compoundId": "haloperidol",
+    "compoundName": "Haloperidol",
+    "route": "oral",
+    "doseMg": 5,
+    "simulationSettings": {
+      "route": "oral",
+      "doseMg": 5,
+      "durationH": 120,
+      "timeStepH": 0.01,
+      "outputIntervalH": 0.25
+    },
+    "targetMetrics": {
+      "cmaxMgPerL": {
+        "value": 0.024,
+        "unit": "mg/L",
+        "educationalRange": [0.005, 0.08],
+        "note": "Broad educational oral peak target for a high-partition compound example."
+      },
+      "tmaxH": {
+        "value": 4,
+        "unit": "h",
+        "educationalRange": [1, 8],
+        "note": "Broad educational peak-time target for slower distribution."
+      },
+      "aucMgHPerL": {
+        "value": null,
+        "unit": "mg*h/L",
+        "educationalRange": [0.1, 4],
+        "note": "AUC target is intentionally not evaluated in this starter benchmark."
+      },
+      "terminalHalfLifeH": {
+        "value": 26,
+        "unit": "h",
+        "educationalRange": [8, 80],
+        "note": "Broad educational terminal slope target from the simplified model."
+      }
+    },
+    "tolerances": {
+      "foldErrorPassThreshold": 2,
+      "foldErrorWarnThreshold": 4,
+      "absoluteTimePassThresholdH": 2,
+      "absoluteTimeWarnThresholdH": 6
+    },
+    "mechanismsTested": [
+      "oral absorption from gut depot",
+      "hepatic clearance",
+      "high tissue partitioning",
+      "brain partitioning"
+    ],
+    "contextOfUse": "Educational PBPK validation benchmark only. Not medical advice, not dosing guidance, and not a clinical or regulatory decision tool.",
+    "sourceQuality": "Synthetic broad educational target range chosen for deterministic software validation, not for medical prediction.",
+    "warnings": [
+      "Educational simulation only.",
+      "Not medical advice.",
+      "Not dosing guidance.",
+      "Not clinically validated."
+    ]
+  },
+  {
+    "id": "mvp-escitalopram-oral-10mg",
+    "compoundId": "escitalopram",
+    "compoundName": "Escitalopram",
+    "route": "oral",
+    "doseMg": 10,
+    "simulationSettings": {
+      "route": "oral",
+      "doseMg": 10,
+      "durationH": 120,
+      "timeStepH": 0.01,
+      "outputIntervalH": 0.25
+    },
+    "targetMetrics": {
+      "cmaxMgPerL": {
+        "value": 0.13,
+        "unit": "mg/L",
+        "educationalRange": [0.03, 0.4],
+        "note": "Broad educational oral peak target for software validation only."
+      },
+      "tmaxH": {
+        "value": 5,
+        "unit": "h",
+        "educationalRange": [1, 10],
+        "note": "Broad educational peak-time target for slower distribution."
+      },
+      "aucMgHPerL": {
+        "value": null,
+        "unit": "mg*h/L",
+        "educationalRange": [1, 15],
+        "note": "AUC target is intentionally not evaluated in this starter benchmark."
+      },
+      "terminalHalfLifeH": {
+        "value": 22,
+        "unit": "h",
+        "educationalRange": [8, 60],
+        "note": "Broad educational terminal slope target from the simplified model."
+      }
+    },
+    "tolerances": {
+      "foldErrorPassThreshold": 2,
+      "foldErrorWarnThreshold": 4,
+      "absoluteTimePassThresholdH": 2,
+      "absoluteTimeWarnThresholdH": 6
+    },
+    "mechanismsTested": [
+      "oral absorption from gut depot",
+      "hepatic clearance",
+      "brain partitioning",
+      "perfusion-limited tissue exchange"
+    ],
+    "contextOfUse": "Educational PBPK validation benchmark only. Not medical advice, not dosing guidance, and not a clinical or regulatory decision tool.",
+    "sourceQuality": "Synthetic broad educational target range chosen for deterministic software validation, not for medical prediction.",
+    "warnings": [
+      "Educational simulation only.",
+      "Not medical advice.",
+      "Not dosing guidance.",
+      "Not clinically validated."
+    ]
+  },
+  {
+    "id": "mvp-fluoxetine-oral-20mg",
+    "compoundId": "fluoxetine",
+    "compoundName": "Fluoxetine",
+    "route": "oral",
+    "doseMg": 20,
+    "simulationSettings": {
+      "route": "oral",
+      "doseMg": 20,
+      "durationH": 240,
+      "timeStepH": 0.02,
+      "outputIntervalH": 0.5
+    },
+    "targetMetrics": {
+      "cmaxMgPerL": {
+        "value": 0.11,
+        "unit": "mg/L",
+        "educationalRange": [0.02, 0.4],
+        "note": "Broad educational oral peak target for a high-partition compound example."
+      },
+      "tmaxH": {
+        "value": 9.5,
+        "unit": "h",
+        "educationalRange": [2, 24],
+        "note": "Broad educational peak-time target for slow distribution."
+      },
+      "aucMgHPerL": {
+        "value": null,
+        "unit": "mg*h/L",
+        "educationalRange": [4, 60],
+        "note": "AUC target is intentionally not evaluated in this starter benchmark."
+      },
+      "terminalHalfLifeH": {
+        "value": null,
+        "unit": "h",
+        "educationalRange": [40, 300],
+        "note": "Terminal half-life target is intentionally not evaluated because this simplified benchmark is very sensitive to terminal window choice."
+      }
+    },
+    "tolerances": {
+      "foldErrorPassThreshold": 2,
+      "foldErrorWarnThreshold": 4,
+      "absoluteTimePassThresholdH": 4,
+      "absoluteTimeWarnThresholdH": 12
+    },
+    "mechanismsTested": [
+      "oral absorption from gut depot",
+      "slow hepatic clearance",
+      "high tissue partitioning",
+      "brain partitioning"
+    ],
+    "contextOfUse": "Educational PBPK validation benchmark only. Not medical advice, not dosing guidance, and not a clinical or regulatory decision tool.",
+    "sourceQuality": "Synthetic broad educational target range chosen for deterministic software validation, not for medical prediction.",
+    "warnings": [
+      "Educational simulation only.",
+      "Not medical advice.",
+      "Not dosing guidance.",
+      "Not clinically validated."
+    ]
+  }
+]

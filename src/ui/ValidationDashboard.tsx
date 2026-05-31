@@ -21,6 +21,11 @@ const STATUS_STYLES: Record<ValidationStatus, CSSProperties> = {
     borderColor: "#fca5a5",
     color: "#991b1b",
   },
+  "not-evaluated": {
+    background: "#f1f5f9",
+    borderColor: "#cbd5e1",
+    color: "#475569",
+  },
 };
 
 function formatNumber(value: number | null): string {
@@ -39,6 +44,8 @@ function statusLabel(status: ValidationStatus): string {
       return "Warn";
     case "fail":
       return "Fail";
+    case "not-evaluated":
+      return "Not evaluated";
   }
 }
 
@@ -111,11 +118,12 @@ export function ValidationDashboard({ results }: ValidationDashboardProps) {
             id="validation-dashboard-title"
             style={{ margin: "0 0 6px", fontSize: "21px", lineHeight: 1.3 }}
           >
-            Sprint 1 Validation Dashboard
+            Validation Dashboard
           </h2>
           <p style={{ margin: 0, color: "#64748b", fontSize: "14px", lineHeight: 1.5 }}>
-            Deterministic educational benchmark results generated from the
-            headless PBPK validation runner.
+            {results.length} deterministic educational benchmark
+            {results.length === 1 ? "" : "s"} generated from the headless PBPK
+            validation runner.
           </p>
         </div>
         <div
@@ -125,6 +133,7 @@ export function ValidationDashboard({ results }: ValidationDashboardProps) {
           <StatusBadge status="pass" />
           <StatusBadge status="warn" />
           <StatusBadge status="fail" />
+          <StatusBadge status="not-evaluated" />
         </div>
       </div>
 
@@ -133,7 +142,7 @@ export function ValidationDashboard({ results }: ValidationDashboardProps) {
           style={{
             width: "100%",
             borderCollapse: "collapse",
-            minWidth: "820px",
+            minWidth: "900px",
             fontSize: "14px",
           }}
         >
