@@ -1,0 +1,228 @@
+import type { CSSProperties } from "react";
+import type { BenchmarkRunResult, ValidationStatus } from "../core/pbpkTypes";
+
+export interface ValidationDashboardProps {
+  results: BenchmarkRunResult[];
+}
+
+const STATUS_STYLES: Record<ValidationStatus, CSSProperties> = {
+  pass: {
+    background: "#dcfce7",
+    borderColor: "#86efac",
+    color: "#166534",
+  },
+  warn: {
+    background: "#fef3c7",
+    borderColor: "#fcd34d",
+    color: "#92400e",
+  },
+  fail: {
+    background: "#fee2e2",
+    borderColor: "#fca5a5",
+    color: "#991b1b",
+  },
+};
+
+function formatNumber(value: number | null): string {
+  if (value === null || Number.isNaN(value)) {
+    return "Not available";
+  }
+
+  return value < 0.01 && value > 0 ? value.toExponential(2) : value.toFixed(2);
+}
+
+function statusLabel(status: ValidationStatus): string {
+  switch (status) {
+    case "pass":
+      return "Pass";
+    case "warn":
+      return "Warn";
+    case "fail":
+      return "Fail";
+  }
+}
+
+function StatusBadge({ status }: { status: ValidationStatus }) {
+  return (
+    <span
+      style={{
+        ...STATUS_STYLES[status],
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        minWidth: "58px",
+        border: "1px solid",
+        borderRadius: "999px",
+        padding: "3px 9px",
+        fontSize: "12px",
+        fontWeight: 700,
+        lineHeight: 1.25,
+      }}
+    >
+      {statusLabel(status)}
+    </span>
+  );
+}
+
+function MetricCell({
+  value,
+  unit,
+  status,
+}: {
+  value: number | null;
+  unit: string;
+  status: ValidationStatus;
+}) {
+  return (
+    <div style={{ display: "grid", gap: "6px" }}>
+      <span style={{ fontVariantNumeric: "tabular-nums" }}>
+        {formatNumber(value)} {unit}
+      </span>
+      <StatusBadge status={status} />
+    </div>
+  );
+}
+
+export function ValidationDashboard({ results }: ValidationDashboardProps) {
+  return (
+    <section
+      aria-labelledby="validation-dashboard-title"
+      style={{
+        background: "#ffffff",
+        border: "1px solid #d8dee6",
+        borderRadius: "8px",
+        boxShadow: "0 10px 30px rgba(15, 23, 42, 0.08)",
+        overflow: "hidden",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "flex-start",
+          justifyContent: "space-between",
+          gap: "16px",
+          padding: "20px 22px",
+          borderBottom: "1px solid #e5eaf0",
+          flexWrap: "wrap",
+        }}
+      >
+        <div>
+          <h2
+            id="validation-dashboard-title"
+            style={{ margin: "0 0 6px", fontSize: "21px", lineHeight: 1.3 }}
+          >
+            Sprint 1 Validation Dashboard
+          </h2>
+          <p style={{ margin: 0, color: "#64748b", fontSize: "14px", lineHeight: 1.5 }}>
+            Deterministic educational benchmark results generated from the
+            headless PBPK validation runner.
+          </p>
+        </div>
+        <div
+          aria-label="Validation status legend"
+          style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}
+        >
+          <StatusBadge status="pass" />
+          <StatusBadge status="warn" />
+          <StatusBadge status="fail" />
+        </div>
+      </div>
+
+      <div style={{ overflowX: "auto" }}>
+        <table
+          style={{
+            width: "100%",
+            borderCollapse: "collapse",
+            minWidth: "820px",
+            fontSize: "14px",
+          }}
+        >
+          <thead>
+            <tr>
+              {["Compound", "Cmax", "Tmax", "AUC", "Half-life", "Overall"].map(
+                (heading) => (
+                  <th
+                    key={heading}
+                    scope="col"
+                    style={{
+                      padding: "13px 16px",
+                      textAlign: "left",
+                      background: "#f8fafc",
+                      borderBottom: "1px solid #e5eaf0",
+                      color: "#334155",
+                      fontSize: "12px",
+                      fontWeight: 800,
+                      textTransform: "uppercase",
+                      letterSpacing: "0.04em",
+                    }}
+                  >
+                    {heading}
+                  </th>
+                ),
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {results.map((result) => (
+              <tr key={result.benchmarkId}>
+                <th
+                  scope="row"
+                  style={{
+                    padding: "16px",
+                    borderBottom: "1px solid #edf1f5",
+                    textAlign: "left",
+                    fontSize: "15px",
+                    fontWeight: 750,
+                    color: "#1f2937",
+                    verticalAlign: "top",
+                  }}
+                >
+                  {result.compoundName}
+                </th>
+                <td style={cellStyle}>
+                  <MetricCell
+                    value={result.metrics.cmax.predicted}
+                    unit="mg/L"
+                    status={result.metrics.cmax.status}
+                  />
+                </td>
+                <td style={cellStyle}>
+                  <MetricCell
+                    value={result.metrics.tmax.predicted}
+                    unit="h"
+                    status={result.metrics.tmax.status}
+                  />
+                </td>
+                <td style={cellStyle}>
+                  <MetricCell
+                    value={result.metrics.auc.predicted}
+                    unit="mg*h/L"
+                    status={result.metrics.auc.status}
+                  />
+                </td>
+                <td style={cellStyle}>
+                  <MetricCell
+                    value={result.metrics.halfLife.predicted}
+                    unit="h"
+                    status={result.metrics.halfLife.status}
+                  />
+                </td>
+                <td style={cellStyle}>
+                  <StatusBadge status={result.overallStatus} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+const cellStyle: CSSProperties = {
+  padding: "16px",
+  borderBottom: "1px solid #edf1f5",
+  color: "#334155",
+  lineHeight: 1.45,
+  verticalAlign: "top",
+};

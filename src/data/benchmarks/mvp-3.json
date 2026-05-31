@@ -1,0 +1,182 @@
+[
+  {
+    "id": "mvp-acetaminophen-oral-1000mg",
+    "compoundId": "acetaminophen",
+    "compoundName": "Acetaminophen",
+    "route": "oral",
+    "doseMg": 1000,
+    "simulationSettings": {
+      "route": "oral",
+      "doseMg": 1000,
+      "durationH": 24,
+      "timeStepH": 0.0025,
+      "outputIntervalH": 0.05
+    },
+    "targetMetrics": {
+      "cmaxMgPerL": {
+        "value": 16,
+        "unit": "mg/L",
+        "educationalRange": [6, 24],
+        "note": "Broad educational target for a simple oral exposure shape, not a clinical reference interval."
+      },
+      "tmaxH": {
+        "value": 0.8,
+        "unit": "h",
+        "educationalRange": [0.3, 3],
+        "note": "Broad educational peak-time target for first-order absorption."
+      },
+      "aucMgHPerL": {
+        "value": 55,
+        "unit": "mg*h/L",
+        "educationalRange": [20, 90],
+        "note": "Broad educational exposure target; not a clinical claim."
+      },
+      "terminalHalfLifeH": {
+        "value": 1.5,
+        "unit": "h",
+        "educationalRange": [1.5, 6],
+        "note": "Broad educational terminal slope target from the simplified model."
+      }
+    },
+    "tolerances": {
+      "foldErrorPassThreshold": 2,
+      "foldErrorWarnThreshold": 4,
+      "absoluteTimePassThresholdH": 1,
+      "absoluteTimeWarnThresholdH": 3
+    },
+    "mechanismsTested": [
+      "oral absorption from gut depot",
+      "hepatic clearance",
+      "renal clearance",
+      "perfusion-limited tissue exchange"
+    ],
+    "contextOfUse": "Educational PBPK validation smoke benchmark only. Not medical advice, not dosing guidance, and not a clinical or regulatory decision tool.",
+    "sourceQuality": "Synthetic broad educational target range chosen for deterministic software validation, not for real-world medical validation.",
+    "warnings": [
+      "Educational simulation only.",
+      "Not medical advice.",
+      "Not dosing guidance.",
+      "Not clinically validated."
+    ]
+  },
+  {
+    "id": "mvp-midazolam-iv-2mg",
+    "compoundId": "midazolam",
+    "compoundName": "Midazolam",
+    "route": "iv",
+    "doseMg": 2,
+    "simulationSettings": {
+      "route": "iv",
+      "doseMg": 2,
+      "durationH": 12,
+      "timeStepH": 0.0025,
+      "outputIntervalH": 0.025
+    },
+    "targetMetrics": {
+      "cmaxMgPerL": {
+        "value": 0.65,
+        "unit": "mg/L",
+        "educationalRange": [0.05, 0.8],
+        "note": "Broad educational IV peak target for a central bolus start."
+      },
+      "tmaxH": {
+        "value": 0,
+        "unit": "h",
+        "educationalRange": [0, 0.25],
+        "note": "For this educational IV benchmark, the maximum is expected at the first sampled point."
+      },
+      "aucMgHPerL": {
+        "value": 0.11,
+        "unit": "mg*h/L",
+        "educationalRange": [0.03, 0.2],
+        "note": "Broad educational exposure target, not a clinical reference."
+      },
+      "terminalHalfLifeH": {
+        "value": 1.8,
+        "unit": "h",
+        "educationalRange": [0.5, 5],
+        "note": "Broad educational terminal slope target from simplified distribution and clearance."
+      }
+    },
+    "tolerances": {
+      "foldErrorPassThreshold": 2,
+      "foldErrorWarnThreshold": 4,
+      "absoluteTimePassThresholdH": 0.25,
+      "absoluteTimeWarnThresholdH": 1
+    },
+    "mechanismsTested": [
+      "IV central input",
+      "hepatic clearance",
+      "brain partitioning",
+      "perfusion-limited tissue exchange"
+    ],
+    "contextOfUse": "Educational PBPK validation smoke benchmark only. Not medical advice, not dosing guidance, and not a clinical or regulatory decision tool.",
+    "sourceQuality": "Synthetic broad educational target range chosen for deterministic software validation, not for real-world medical validation.",
+    "warnings": [
+      "Educational simulation only.",
+      "Not medical advice.",
+      "Not dosing guidance.",
+      "Not clinically validated."
+    ]
+  },
+  {
+    "id": "mvp-warfarin-oral-5mg",
+    "compoundId": "warfarin",
+    "compoundName": "Warfarin",
+    "route": "oral",
+    "doseMg": 5,
+    "simulationSettings": {
+      "route": "oral",
+      "doseMg": 5,
+      "durationH": 120,
+      "timeStepH": 0.01,
+      "outputIntervalH": 0.25
+    },
+    "targetMetrics": {
+      "cmaxMgPerL": {
+        "value": 0.55,
+        "unit": "mg/L",
+        "educationalRange": [0.15, 1.2],
+        "note": "Broad educational oral peak target for a low-dose, slow-clearance example."
+      },
+      "tmaxH": {
+        "value": 6,
+        "unit": "h",
+        "educationalRange": [1, 8],
+        "note": "Broad educational peak-time target for slower first-order absorption."
+      },
+      "aucMgHPerL": {
+        "value": null,
+        "unit": "mg*h/L",
+        "educationalRange": [5, 80],
+        "note": "AUC is computed by the runner, but this starter benchmark intentionally leaves the educational target unset."
+      },
+      "terminalHalfLifeH": {
+        "value": 26,
+        "unit": "h",
+        "educationalRange": [10, 70],
+        "note": "Broad educational terminal slope target for a slow-clearance compound."
+      }
+    },
+    "tolerances": {
+      "foldErrorPassThreshold": 2,
+      "foldErrorWarnThreshold": 4,
+      "absoluteTimePassThresholdH": 2,
+      "absoluteTimeWarnThresholdH": 6
+    },
+    "mechanismsTested": [
+      "oral absorption from gut depot",
+      "slow hepatic clearance",
+      "renal clearance",
+      "low brain partitioning"
+    ],
+    "contextOfUse": "Educational PBPK validation smoke benchmark only. Not medical advice, not dosing guidance, and not a clinical or regulatory decision tool.",
+    "sourceQuality": "Synthetic broad educational target range chosen for deterministic software validation, not for real-world medical validation.",
+    "warnings": [
+      "Educational simulation only.",
+      "Not medical advice.",
+      "Not dosing guidance.",
+      "Not clinically validated."
+    ]
+  }
+]
