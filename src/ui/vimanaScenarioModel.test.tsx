@@ -128,6 +128,6 @@ describe("Vimana scenario builder", () => {
     expect(html).toContain(
       "Scenario outputs are synthetic planning summaries only. They are not experimental evidence.",
     );
-    expect(html).toContain("Manual gate-status separation");
+    expect(html).toContain("Manual checkpoint-status separation");
   });
 });

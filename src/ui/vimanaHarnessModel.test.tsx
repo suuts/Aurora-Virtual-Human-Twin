@@ -15,15 +15,22 @@ describe("Vimana candidate test harness", () => {
   it("renders the dedicated harness panel with all three architecture layers", () => {
     const html = renderToStaticMarkup(<VimanaTestHarnessPanel />);
 
-    expect(html).toContain("BPMO–PEtG–ELH Candidate Test Harness");
+    expect(html).toContain("Vimana Validation Checkpoints");
     expect(html).toContain("BPMO core");
     expect(html).toContain("PEtG / self-immolative lysis gate");
     expect(html).toContain("ELH biomimetic hull");
   });
 
-  it("defines all five Gen 7 validation gates with Not evaluated default status", () => {
+  it("defines all five Vimana validation checkpoints with Not evaluated default status", () => {
     const harness = getVimanaHarness();
 
+    expect(harness.gates.map((gate) => gate.displayName)).toEqual([
+      "Checkpoint 1 - Assembly identity and colloidal definition",
+      "Checkpoint 2 - Gate stability, leakage, and triggered-release fidelity",
+      "Checkpoint 3 - Core degradation and terminal-product identity",
+      "Checkpoint 4 - Biological interface and cellular handling",
+      "Checkpoint 5 - Material-fate recovery and mass-balance accounting",
+    ]);
     expect(harness.gates.map((gate) => gate.name)).toEqual([
       "Gate 1: Physicochemical assembly identity",
       "Gate 2: Gate stability and trigger fidelity",
@@ -42,22 +49,39 @@ describe("Vimana candidate test harness", () => {
     expect(harness.assayExamples).toEqual([
       "DLS",
       "NTA",
-      "cryo-TEM",
+      "zeta potential",
+      "cryo-TEM / TEM",
       "nitrogen sorption",
       "FTIR / XPS",
       "TGA",
-      "leakage assay",
+      "payload loading/recovery",
+      "baseline leakage assay",
       "trigger-release assay",
+      "release kinetics",
       "ICP-MS / ICP-OES silicon tracking",
       "LC-MS/MS gate-product tracking",
-      "oxalate / glyoxylate burden check",
+      "inactive/non-cleavable gate control",
+      "no-gate comparator",
+      "degradation-product identity",
+      "soluble silicon species tracking",
+      "residual particulate material accounting",
+      "oxalate/glyoxylate burden checks where relevant",
+      "protein corona assessment",
       "complement activation",
       "cytokine panel",
       "hemolysis",
       "macrophage uptake screen",
-      "protein corona assessment",
       "FRET lipid-mixing assay",
       "content-mixing assay",
+      "aggregation versus fusion controls",
+      "blood persistence",
+      "urine recovery",
+      "fecal/hepatobiliary recovery",
+      "liver/spleen/macrophage-rich retention",
+      "kidney/renal-boundary burden",
+      "residual tissue burden",
+      "unaccounted material",
+      "mass-balance recovery",
     ]);
     expect(getVimanaHarnessSearchText()).not.toMatch(/\b\d+(?:\.\d+)?\s*%/);
   });
@@ -155,7 +179,7 @@ describe("Vimana candidate test harness", () => {
     );
   });
 
-  it("warns when Gate 5 is treated as complete before Gate 3 passes", () => {
+  it("warns when Checkpoint 5 is treated as complete before Checkpoint 3 passes", () => {
     const harness = getVimanaHarness();
     const statuses = {
       ...getUniformVimanaGateStatuses("Pass", harness.gates),
@@ -164,11 +188,11 @@ describe("Vimana candidate test harness", () => {
     } satisfies VimanaGateStatusMap;
 
     expect(evaluateVimanaDecision(statuses, harness.gates).dependencyWarnings).toContain(
-      "Gate 5 cannot be treated as complete unless Gate 3 has passed core degradation and product-identity review.",
+      "Checkpoint 5 cannot be treated as complete unless Checkpoint 3 has passed core degradation and terminal-product identity review.",
     );
   });
 
-  it("warns when Gate 4 is treated as complete before Gate 1 passes", () => {
+  it("warns when Checkpoint 4 is treated as complete before Checkpoint 1 passes", () => {
     const harness = getVimanaHarness();
     const statuses = {
       ...getUniformVimanaGateStatuses("Pass", harness.gates),
@@ -177,7 +201,7 @@ describe("Vimana candidate test harness", () => {
     } satisfies VimanaGateStatusMap;
 
     expect(evaluateVimanaDecision(statuses, harness.gates).dependencyWarnings).toContain(
-      "Gate 4 cannot justify biological-interface claims unless Gate 1 has passed assembly-identity review.",
+      "Checkpoint 4 cannot justify biological-interface claims unless Checkpoint 1 has passed assembly identity and colloidal definition review.",
     );
   });
 

@@ -72,7 +72,7 @@ export const evidenceSchemaFields: Array<{
   { field: "evidenceId", label: "evidence ID" },
   { field: "title", label: "title" },
   { field: "evidenceType", label: "evidence type" },
-  { field: "linkedValidationGate", label: "linked validation gate" },
+  { field: "linkedValidationGate", label: "linked validation checkpoint" },
   { field: "linkedMaterialLedger", label: "linked material ledger" },
   { field: "linkedComparatorControl", label: "linked comparator/control" },
   { field: "assayReadoutType", label: "assay/readout type" },
@@ -92,7 +92,7 @@ export const assayEvidenceCards: AssayEvidenceCard[] = [
   {
     assayName: "DLS / NTA size distribution",
     tests: "Particle size distribution, dispersity, and assembly consistency.",
-    linkedGate: "Gate 1: Physicochemical assembly identity",
+    linkedGate: "Checkpoint 1 - Assembly identity and colloidal definition",
     linkedMaterialClass: "Complete vehicle / assembly identity",
     evidenceStatus: "not supplied",
     whyItMatters:
@@ -102,7 +102,7 @@ export const assayEvidenceCards: AssayEvidenceCard[] = [
   {
     assayName: "cryo-TEM morphology",
     tests: "Particle morphology, shell/core appearance, and aggregation artifacts.",
-    linkedGate: "Gate 1: Physicochemical assembly identity",
+    linkedGate: "Checkpoint 1 - Assembly identity and colloidal definition",
     linkedMaterialClass: "BPMO core / ELH hull interface",
     evidenceStatus: "not supplied",
     whyItMatters:
@@ -112,7 +112,7 @@ export const assayEvidenceCards: AssayEvidenceCard[] = [
   {
     assayName: "nitrogen sorption / pore structure",
     tests: "Pore structure and ordered porosity in the BPMO core.",
-    linkedGate: "Gate 1: Physicochemical assembly identity",
+    linkedGate: "Checkpoint 1 - Assembly identity and colloidal definition",
     linkedMaterialClass: "BPMO core / silicon-containing material",
     evidenceStatus: "not supplied",
     whyItMatters:
@@ -122,7 +122,8 @@ export const assayEvidenceCards: AssayEvidenceCard[] = [
   {
     assayName: "leakage assay",
     tests: "Payload leakage before intended trigger conditions.",
-    linkedGate: "Gate 2: Gate stability and trigger fidelity",
+    linkedGate:
+      "Checkpoint 2 - Gate stability, leakage, and triggered-release fidelity",
     linkedMaterialClass: "PEtG gate / payload containment",
     evidenceStatus: "not supplied",
     whyItMatters:
@@ -132,7 +133,8 @@ export const assayEvidenceCards: AssayEvidenceCard[] = [
   {
     assayName: "trigger-release assay",
     tests: "Release behavior under planned trigger challenge.",
-    linkedGate: "Gate 2: Gate stability and trigger fidelity",
+    linkedGate:
+      "Checkpoint 2 - Gate stability, leakage, and triggered-release fidelity",
     linkedMaterialClass: "PEtG gate / payload release",
     evidenceStatus: "not supplied",
     whyItMatters:
@@ -142,7 +144,7 @@ export const assayEvidenceCards: AssayEvidenceCard[] = [
   {
     assayName: "ICP-MS / ICP-OES silicon tracking",
     tests: "Silicon-containing core material, degradation products, and recovery.",
-    linkedGate: "Gate 3: Core degradation and product identity",
+    linkedGate: "Checkpoint 3 - Core degradation and terminal-product identity",
     linkedMaterialClass: "BPMO core / silicon-containing material",
     evidenceStatus: "not supplied",
     whyItMatters:
@@ -152,7 +154,7 @@ export const assayEvidenceCards: AssayEvidenceCard[] = [
   {
     assayName: "LC-MS/MS gate-product tracking",
     tests: "Gate-product identity and recovery after trigger or degradation challenge.",
-    linkedGate: "Gate 3: Core degradation and product identity",
+    linkedGate: "Checkpoint 3 - Core degradation and terminal-product identity",
     linkedMaterialClass: "PEtG gate / terminal products",
     evidenceStatus: "not supplied",
     whyItMatters:
@@ -162,7 +164,7 @@ export const assayEvidenceCards: AssayEvidenceCard[] = [
   {
     assayName: "oxalate / glyoxylate burden testing",
     tests: "Potential burden class associated with gate-product chemistry.",
-    linkedGate: "Gate 3: Core degradation and product identity",
+    linkedGate: "Checkpoint 3 - Core degradation and terminal-product identity",
     linkedMaterialClass: "PEtG gate / glyoxylate-oxalate risk class",
     evidenceStatus: "not supplied",
     whyItMatters:
@@ -172,7 +174,7 @@ export const assayEvidenceCards: AssayEvidenceCard[] = [
   {
     assayName: "complement activation",
     tests: "Complement-response signal against controls.",
-    linkedGate: "Gate 4: Biological interface and cellular handling",
+    linkedGate: "Checkpoint 4 - Biological interface and cellular handling",
     linkedMaterialClass: "ELH hull / complete vehicle interface",
     evidenceStatus: "not supplied",
     whyItMatters:
@@ -182,7 +184,7 @@ export const assayEvidenceCards: AssayEvidenceCard[] = [
   {
     assayName: "cytokine panel",
     tests: "Cytokine-response pattern against controls.",
-    linkedGate: "Gate 4: Biological interface and cellular handling",
+    linkedGate: "Checkpoint 4 - Biological interface and cellular handling",
     linkedMaterialClass: "ELH hull / complete vehicle interface",
     evidenceStatus: "not supplied",
     whyItMatters:
@@ -192,7 +194,7 @@ export const assayEvidenceCards: AssayEvidenceCard[] = [
   {
     assayName: "hemolysis",
     tests: "Blood-compatibility boundary screen against controls.",
-    linkedGate: "Gate 4: Biological interface and cellular handling",
+    linkedGate: "Checkpoint 4 - Biological interface and cellular handling",
     linkedMaterialClass: "Complete vehicle / hull interface",
     evidenceStatus: "not supplied",
     whyItMatters:
@@ -202,7 +204,7 @@ export const assayEvidenceCards: AssayEvidenceCard[] = [
   {
     assayName: "macrophage uptake",
     tests: "Macrophage-rich cellular handling and uptake pattern.",
-    linkedGate: "Gate 4: Biological interface and cellular handling",
+    linkedGate: "Checkpoint 4 - Biological interface and cellular handling",
     linkedMaterialClass: "ELH hull / BPMO core / complete vehicle",
     evidenceStatus: "not supplied",
     whyItMatters:
@@ -212,7 +214,7 @@ export const assayEvidenceCards: AssayEvidenceCard[] = [
   {
     assayName: "FRET lipid-mixing",
     tests: "Lipid mixing or fusion-like behavior of the ELH hull.",
-    linkedGate: "Gate 4: Biological interface and cellular handling",
+    linkedGate: "Checkpoint 4 - Biological interface and cellular handling",
     linkedMaterialClass: "ELH hull / lipid-vesicle interface material",
     evidenceStatus: "not supplied",
     whyItMatters:
@@ -222,7 +224,7 @@ export const assayEvidenceCards: AssayEvidenceCard[] = [
   {
     assayName: "content-mixing assay",
     tests: "Content mixing that may indicate fusion-associated behavior.",
-    linkedGate: "Gate 4: Biological interface and cellular handling",
+    linkedGate: "Checkpoint 4 - Biological interface and cellular handling",
     linkedMaterialClass: "ELH hull / lipid-vesicle interface material",
     evidenceStatus: "not supplied",
     whyItMatters:
@@ -232,7 +234,7 @@ export const assayEvidenceCards: AssayEvidenceCard[] = [
   {
     assayName: "blood / urine / feces / organ recovery mapping",
     tests: "Recovery routes and residual material accounting across fate compartments.",
-    linkedGate: "Gate 5: Fluxus mass-balance recovery",
+    linkedGate: "Checkpoint 5 - Material-fate recovery and mass-balance accounting",
     linkedMaterialClass: "Payload / BPMO core / gate products / ELH hull",
     evidenceStatus: "not supplied",
     whyItMatters:

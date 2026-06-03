@@ -11,6 +11,11 @@ import type {
   BenchmarkRunResult,
   CompoundDefinition,
 } from "./core/pbpkTypes";
+import { AppShell } from "./ui/common/AppShell";
+import { Card } from "./ui/common/Card";
+import { PanelGrid } from "./ui/common/PanelGrid";
+import { CompoundRegistryPanel } from "./ui/compounds/CompoundRegistryPanel";
+import type { CompoundRegistryEntry } from "./ui/compounds/compoundRegistryModel";
 import { CompoundDetailPanel } from "./ui/CompoundDetailPanel";
 import { ContextOfUseBanner } from "./ui/ContextOfUseBanner";
 import { MaterialsAtlasView } from "./ui/MaterialsAtlasView";
@@ -22,9 +27,14 @@ import {
   type AppMode,
 } from "./ui/selectionModel";
 import { ValidationDashboard } from "./ui/ValidationDashboard";
+import { VirtualBodyWorkspaceFrame } from "./ui/VirtualBodyWorkspace";
+import { SHARED_BODY_WORKSPACE_EXPLANATION } from "./ui/bodyWorkspaceModel";
 
 export function App() {
   const [appMode, setAppMode] = useState<AppMode>(() => getDefaultAppMode());
+  const [compoundRegistryEntries, setCompoundRegistryEntries] = useState<
+    CompoundRegistryEntry[]
+  >([]);
   const [selectedPanelId, setSelectedPanelId] =
     useState<BenchmarkPanelId>("mvp-3");
   const validationResults = useMemo(
@@ -60,24 +70,12 @@ export function App() {
   }, [selectedPanelId]);
 
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        background: "#eef2f5",
-        color: "#1f2937",
-        fontFamily:
-          "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
-      }}
-    >
+    <AppShell>
       <ContextOfUseBanner />
       <section
-        style={{
-          width: "min(1120px, calc(100% - 32px))",
-          margin: "0 auto",
-          padding: "32px 0 44px",
-        }}
+        className="aurora-app-shell"
       >
-        <header style={{ marginBottom: "24px" }}>
+        <header className="aurora-app-header">
           <h1
             style={{
               margin: "0 0 10px",
@@ -92,41 +90,33 @@ export function App() {
             style={{
               maxWidth: "780px",
               margin: 0,
-              color: "#475569",
+              color: "var(--aurora-muted)",
               fontSize: "16px",
               lineHeight: 1.6,
             }}
           >
             Educational simulator for deterministic PBPK demonstrations and
-            qualitative nanocarrier materials-atlas triage. All views are
-            non-clinical and hypothesis-generating only.
+            Vimana BPMO-PEtG-ELH nanocarrier candidate planning. Comparator
+            materials are supporting baselines only. All views are non-clinical
+            and hypothesis-generating only.
           </p>
         </header>
 
-        <section
+        <Card
+          className="aurora-mode-selector"
           aria-label="Simulator mode selection"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "16px",
-            marginBottom: "18px",
-            padding: "14px",
-            background: "#ffffff",
-            border: "1px solid #d8dee6",
-            borderRadius: "8px",
-            boxShadow: "0 8px 24px rgba(15, 23, 42, 0.06)",
-            flexWrap: "wrap",
-          }}
         >
           <div style={{ flex: "1 1 260px" }}>
             <h2 style={{ margin: "0 0 4px", fontSize: "17px", lineHeight: 1.3 }}>
               Simulator Mode
             </h2>
-            <p style={{ margin: 0, color: "#64748b", fontSize: "14px", lineHeight: 1.45 }}>
-              Switch between the small-molecule PBPK simulator and the
-              qualitative materials-atlas prototype.
-            </p>
+          <p style={{ margin: 0, color: "var(--aurora-muted)", fontSize: "14px", lineHeight: 1.45 }}>
+            Switch between the small-molecule PBPK simulator and the
+            Vimana nanocarrier candidate planning workspace.
+          </p>
+          <p style={{ margin: "8px 0 0", color: "var(--aurora-muted)", fontSize: "14px", lineHeight: 1.45 }}>
+            {SHARED_BODY_WORKSPACE_EXPLANATION}
+          </p>
           </div>
           <div
             role="group"
@@ -136,7 +126,7 @@ export function App() {
               gap: "6px",
               padding: "4px",
               background: "#edf2f7",
-              border: "1px solid #d8dee6",
+              border: "1px solid var(--aurora-border)",
               borderRadius: "8px",
               flex: "1 1 320px",
               flexWrap: "wrap",
@@ -155,10 +145,10 @@ export function App() {
                   onClick={() => setAppMode(option.id)}
                   style={{
                     border: "1px solid",
-                    borderColor: selected ? "#2563eb" : "transparent",
+                    borderColor: selected ? "var(--aurora-clinical-blue)" : "transparent",
                     borderRadius: "6px",
                     background: selected ? "#ffffff" : "transparent",
-                    color: selected ? "#1d4ed8" : "#334155",
+                    color: selected ? "var(--aurora-clinical-blue)" : "var(--aurora-text-primary)",
                     cursor: "pointer",
                     flex: "1 1 190px",
                     fontSize: "14px",
@@ -174,10 +164,12 @@ export function App() {
               );
             })}
           </div>
-        </section>
+        </Card>
 
         {appMode === "small-molecule-pbpk" ? (
           <SmallMoleculePbpkView
+            compoundRegistryEntries={compoundRegistryEntries}
+            onCompoundRegistryEntriesChange={setCompoundRegistryEntries}
             selectedBenchmarkId={selectedBenchmarkId}
             selectedBenchmark={selectedBenchmark}
             selectedCompound={selectedCompound}
@@ -190,16 +182,20 @@ export function App() {
           />
         ) : (
           <MaterialsAtlasView
+            compoundRegistryEntries={compoundRegistryEntries}
+            onCompoundRegistryEntriesChange={setCompoundRegistryEntries}
             onSimulatorModeChange={setAppMode}
             selectedSimulatorMode={appMode}
           />
         )}
       </section>
-    </main>
+    </AppShell>
   );
 }
 
 function SmallMoleculePbpkView({
+  compoundRegistryEntries,
+  onCompoundRegistryEntriesChange,
   selectedBenchmark,
   selectedBenchmarkId,
   selectedCompound,
@@ -210,6 +206,8 @@ function SmallMoleculePbpkView({
   setSelectedPanelId,
   validationResults,
 }: {
+  compoundRegistryEntries: CompoundRegistryEntry[];
+  onCompoundRegistryEntriesChange: (entries: CompoundRegistryEntry[]) => void;
   selectedBenchmark: BenchmarkDefinition | null;
   selectedBenchmarkId: string | null;
   selectedCompound: CompoundDefinition | undefined;
@@ -222,23 +220,9 @@ function SmallMoleculePbpkView({
 }) {
   return (
     <>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-          gap: "16px",
-          marginBottom: "20px",
-        }}
-      >
-        <section
+      <PanelGrid>
+        <Card
           aria-labelledby="scientific-scope-title"
-          style={{
-            background: "#ffffff",
-            border: "1px solid #d8dee6",
-            borderRadius: "8px",
-            padding: "18px 20px",
-            boxShadow: "0 8px 24px rgba(15, 23, 42, 0.06)",
-          }}
         >
           <h2
             id="scientific-scope-title"
@@ -246,22 +230,15 @@ function SmallMoleculePbpkView({
           >
             Scientific Scope
           </h2>
-          <p style={{ margin: 0, color: "#475569", fontSize: "15px", lineHeight: 1.55 }}>
+          <p style={{ margin: 0, color: "var(--aurora-muted)", fontSize: "15px", lineHeight: 1.55 }}>
             Uses educational 70 kg adult defaults, a simplified
             five-compartment PBPK model, and a deterministic fixed-step RK4
             solver. This model is not clinically validated.
           </p>
-        </section>
+        </Card>
 
-        <section
+        <Card
           aria-labelledby="benchmark-notes-title"
-          style={{
-            background: "#ffffff",
-            border: "1px solid #d8dee6",
-            borderRadius: "8px",
-            padding: "18px 20px",
-            boxShadow: "0 8px 24px rgba(15, 23, 42, 0.06)",
-          }}
         >
           <h2
             id="benchmark-notes-title"
@@ -269,37 +246,26 @@ function SmallMoleculePbpkView({
           >
             Benchmark Notes
           </h2>
-          <p style={{ margin: 0, color: "#475569", fontSize: "15px", lineHeight: 1.55 }}>
+          <p style={{ margin: 0, color: "var(--aurora-muted)", fontSize: "15px", lineHeight: 1.55 }}>
             Acetaminophen, midazolam, and warfarin are the starter MVP-3
             educational benchmarks. MVP-12 expands the teaching panel, and its
             broad targets are for software validation, not medical prediction.
           </p>
-        </section>
+        </Card>
 
         <ModelConfidencePanel />
-      </div>
+      </PanelGrid>
+      <div className="aurora-divider" />
 
-      <section
+      <Card
         aria-label="Benchmark panel selection"
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "16px",
-          marginBottom: "18px",
-          padding: "14px",
-          background: "#ffffff",
-          border: "1px solid #d8dee6",
-          borderRadius: "8px",
-          boxShadow: "0 8px 24px rgba(15, 23, 42, 0.06)",
-          flexWrap: "wrap",
-        }}
+        className="aurora-mode-selector"
       >
         <div style={{ flex: "1 1 260px" }}>
           <h2 style={{ margin: "0 0 4px", fontSize: "17px", lineHeight: 1.3 }}>
             Benchmark Dataset
           </h2>
-          <p style={{ margin: 0, color: "#64748b", fontSize: "14px", lineHeight: 1.45 }}>
+          <p style={{ margin: 0, color: "var(--aurora-muted)", fontSize: "14px", lineHeight: 1.45 }}>
             Choose which educational validation panel to run in this static
             demo view.
           </p>
@@ -312,7 +278,7 @@ function SmallMoleculePbpkView({
             gap: "6px",
             padding: "4px",
             background: "#edf2f7",
-            border: "1px solid #d8dee6",
+            border: "1px solid var(--aurora-border)",
             borderRadius: "8px",
             flex: "1 1 260px",
             flexWrap: "wrap",
@@ -331,10 +297,10 @@ function SmallMoleculePbpkView({
                 onClick={() => setSelectedPanelId(option.id)}
                 style={{
                   border: "1px solid",
-                  borderColor: selected ? "#2563eb" : "transparent",
+                  borderColor: selected ? "var(--aurora-clinical-blue)" : "transparent",
                   borderRadius: "6px",
                   background: selected ? "#ffffff" : "transparent",
-                  color: selected ? "#1d4ed8" : "#334155",
+                  color: selected ? "var(--aurora-clinical-blue)" : "var(--aurora-text-primary)",
                   cursor: "pointer",
                   flex: "1 1 150px",
                   fontSize: "14px",
@@ -350,9 +316,14 @@ function SmallMoleculePbpkView({
             );
           })}
         </div>
-      </section>
+      </Card>
 
-      <div style={{ display: "grid", gap: "18px" }}>
+      <VirtualBodyWorkspaceFrame bodyWorkspaceMode="small-molecule-pbpk">
+        <CompoundRegistryPanel
+          entries={compoundRegistryEntries}
+          onEntriesChange={onCompoundRegistryEntriesChange}
+        />
+
         <ValidationDashboard
           onSelectResult={(result) => setSelectedBenchmarkId(result.benchmarkId)}
           results={validationResults}
@@ -367,7 +338,7 @@ function SmallMoleculePbpkView({
             result={selectedResult}
           />
         ) : null}
-      </div>
+      </VirtualBodyWorkspaceFrame>
     </>
   );
 }

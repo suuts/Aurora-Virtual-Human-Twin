@@ -86,7 +86,7 @@ export function EvidenceJsonImportExportPanel({
           </h2>
           <p style={bodyTextStyle}>
             Collaborators can paste structured evidence JSON here for planning
-            review. Imported entries remain separate from validation gate
+            review. Imported entries remain separate from validation checkpoint
             statuses.
           </p>
         </div>
@@ -97,7 +97,7 @@ export function EvidenceJsonImportExportPanel({
         <h3 style={subheadingStyle}>Imported evidence warning</h3>
         <p style={bodyTextStyle}>
           Imported evidence is user-supplied and unverified. It does not
-          automatically validate a material, gate, comparator, or Vimana
+          automatically validate a material, checkpoint, comparator, or Vimana
           candidate.
         </p>
       </section>

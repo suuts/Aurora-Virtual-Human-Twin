@@ -133,10 +133,11 @@ export function VimanaScenarioBuilderPanel({
         </div>
 
         <div style={ruleBoxStyle}>
-          <h4 style={subheadingStyle}>Manual gate-status separation</h4>
+          <h4 style={subheadingStyle}>Manual checkpoint-status separation</h4>
           <p style={bodyTextStyle}>
-            Scenario assumptions do not overwrite Gen 7 gate statuses. The gate
-            decision engine remains manually controlled.
+            Scenario assumptions do not overwrite Vimana validation checkpoint
+            statuses. The checkpoint decision engine remains manually
+            controlled.
           </p>
         </div>
       </section>

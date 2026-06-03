@@ -2,14 +2,27 @@ import type { ConcentrationTimeCurve } from "../core/pbpkTypes";
 import {
   BODY_ATLAS_COMPARTMENT_ORDER,
   getBodyAtlasModel,
+  getBodyAtlasExposureBand,
   getBodyAtlasRegionByLabel,
   type BodyAtlasCompartmentName,
+  type BodyAtlasRegionDetail,
 } from "./bodyAtlasModel";
+
+export interface ThreeBodyModelMetadata {
+  anatomicalPrecision: "schematic only";
+  attributionNote: string;
+  licenseNote: string;
+  licenseStatus: "No external asset";
+  modelName: string;
+  modelSource: "procedural-fallback" | "licensed-glb";
+  scientificUseBoundary: string;
+}
 
 export interface ThreeBodyMarker {
   amountMg: number | null;
   color: string;
   concentrationMgPerL: number | null;
+  exposureBand: BodyAtlasRegionDetail["exposureBand"];
   intensity: number;
   label: BodyAtlasCompartmentName;
   position: readonly [number, number, number];
@@ -18,8 +31,19 @@ export interface ThreeBodyMarker {
 
 export interface ThreeBodyPrototypeModel {
   markers: ThreeBodyMarker[];
+  metadata: ThreeBodyModelMetadata;
   selectedTimeH: number | null;
 }
+
+export const THREE_BODY_FALLBACK_METADATA: ThreeBodyModelMetadata = {
+  anatomicalPrecision: "schematic only",
+  attributionNote: "No external model asset is used in the procedural fallback.",
+  licenseNote: "Generated from local SVG/CSS primitives; no third-party 3D asset license required.",
+  licenseStatus: "No external asset",
+  modelName: "Aurora procedural synthetic-body fallback",
+  modelSource: "procedural-fallback",
+  scientificUseBoundary: "Educational visualization only. Visual shell only; not anatomical, diagnostic, clinical, or regulatory evidence.",
+};
 
 const MARKER_COLORS: Record<BodyAtlasCompartmentName, string> = {
   Brain: "#9f7aea",
@@ -56,12 +80,14 @@ export function getThreeBodyPrototypeModel(
         amountMg: region.amountMg,
         color: MARKER_COLORS[label],
         concentrationMgPerL: region.concentrationMgPerL,
+        exposureBand: getBodyAtlasExposureBand(intensity),
         intensity,
         label,
         position: MARKER_POSITIONS[label],
         radius: 0.09 + intensity * 0.18,
       };
     }),
+    metadata: THREE_BODY_FALLBACK_METADATA,
     selectedTimeH: atlas.selectedTimeH,
   };
 }

@@ -1,34 +1,12 @@
 import type { CSSProperties } from "react";
 import type { BenchmarkRunResult, ValidationStatus } from "../core/pbpkTypes";
+import { StatusBadge as AuroraStatusBadge } from "./common/StatusBadge";
 
 export interface ValidationDashboardProps {
   onSelectResult?: (result: BenchmarkRunResult) => void;
   results: BenchmarkRunResult[];
   selectedBenchmarkId?: string;
 }
-
-const STATUS_STYLES: Record<ValidationStatus, CSSProperties> = {
-  pass: {
-    background: "#dcfce7",
-    borderColor: "#86efac",
-    color: "#166534",
-  },
-  warn: {
-    background: "#fef3c7",
-    borderColor: "#fcd34d",
-    color: "#92400e",
-  },
-  fail: {
-    background: "#fee2e2",
-    borderColor: "#fca5a5",
-    color: "#991b1b",
-  },
-  "not-evaluated": {
-    background: "#f1f5f9",
-    borderColor: "#cbd5e1",
-    color: "#475569",
-  },
-};
 
 function formatNumber(value: number | null): string {
   if (value === null || Number.isNaN(value)) {
@@ -52,25 +30,16 @@ function statusLabel(status: ValidationStatus): string {
 }
 
 function StatusBadge({ status }: { status: ValidationStatus }) {
-  return (
-    <span
-      style={{
-        ...STATUS_STYLES[status],
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
-        minWidth: "58px",
-        border: "1px solid",
-        borderRadius: "999px",
-        padding: "3px 9px",
-        fontSize: "12px",
-        fontWeight: 700,
-        lineHeight: 1.25,
-      }}
-    >
-      {statusLabel(status)}
-    </span>
-  );
+  const tone =
+    status === "pass"
+      ? "pass"
+      : status === "warn"
+        ? "warn"
+        : status === "fail"
+          ? "fail"
+          : "notEvaluated";
+
+  return <AuroraStatusBadge tone={tone}>{statusLabel(status)}</AuroraStatusBadge>;
 }
 
 function MetricCell({

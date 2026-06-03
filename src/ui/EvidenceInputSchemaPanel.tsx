@@ -30,7 +30,7 @@ export function EvidenceInputSchemaPanel() {
       <section style={warningStyle}>
         <h3 style={subheadingStyle}>Planning schemas are not evidence</h3>
         <p style={bodyTextStyle}>
-          A validation gate should not be marked Pass unless evidence is
+          A validation checkpoint should not be marked Pass unless evidence is
           supplied, traceable, and interpretable against controls.
         </p>
       </section>
@@ -53,7 +53,7 @@ export function EvidenceInputSchemaPanel() {
             <h3 style={subheadingStyle}>Assay Evidence Cards</h3>
             <p style={bodyTextStyle}>
               Read-only placeholders for future literature or experimental data.
-              These cards do not alter Gen 7 gate statuses.
+              These cards do not alter Vimana validation checkpoint statuses.
             </p>
           </div>
           <span style={statusBadgeStyle}>No evidence supplied</span>

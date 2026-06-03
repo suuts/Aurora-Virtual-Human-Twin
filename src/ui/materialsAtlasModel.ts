@@ -244,17 +244,25 @@ export const fateLedgerEntries: FateLedgerEntry[] = [
 ];
 
 export const vimanaCandidate: VimanaCandidate = {
-  name: "BPMO-PEtG-ELH provisional handoff candidate",
-  layers: ["BPMO core", "PEtG gate", "ELH hull"],
-  status: "theoretical Gen 7 handoff candidate",
+  name: "BPMO-PEtG-ELH Vimana nanocarrier candidate",
+  layers: [
+    "BPMO core",
+    "PEtG gate",
+    "ELH hull",
+    "payload",
+    "degradation/byproduct ledger",
+    "material-fate ledger",
+  ],
+  status:
+    "theoretical / not synthesized / not characterized / not experimentally validated / not clinical",
   nonClaim:
     "not synthesized, not characterized, not experimentally validated, not clinical",
   gates: [
-    "Gate 1: physicochemical assembly identity",
-    "Gate 2: gate stability and trigger fidelity",
-    "Gate 3: core degradation and product identity",
-    "Gate 4: biological interface and cellular handling",
-    "Gate 5: Fluxus mass-balance recovery",
+    "Checkpoint 1: assembly identity and colloidal definition",
+    "Checkpoint 2: gate stability, leakage, and triggered-release fidelity",
+    "Checkpoint 3: core degradation and terminal-product identity",
+    "Checkpoint 4: biological interface and cellular handling",
+    "Checkpoint 5: material-fate recovery and mass-balance accounting",
   ],
   finalDecisionOptions: ["Advance", "Redesign", "Return to Atlas"],
 };

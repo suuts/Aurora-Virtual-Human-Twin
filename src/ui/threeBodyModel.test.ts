@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { ConcentrationTimeCurve, SimulationPoint } from "../core/pbpkTypes";
-import { getThreeBodyPrototypeModel } from "./threeBodyModel";
+import {
+  getThreeBodyPrototypeModel,
+  THREE_BODY_FALLBACK_METADATA,
+} from "./threeBodyModel";
 
 function point(overrides: Partial<SimulationPoint>): SimulationPoint {
   return {
@@ -53,6 +56,9 @@ describe("three body prototype model", () => {
       "Brain",
     ]);
     expect(model.markers.find((marker) => marker.label === "Gut")?.intensity).toBe(1);
+    expect(model.markers.find((marker) => marker.label === "Gut")?.exposureBand).toBe(
+      "high simulated exposure",
+    );
     expect(
       model.markers.find((marker) => marker.label === "Plasma / central circulation")
         ?.concentrationMgPerL,
@@ -90,5 +96,14 @@ describe("three body prototype model", () => {
     expect(modelAtStart.markers.find((marker) => marker.label === "Gut")?.amountMg).toBe(30);
     expect(laterModel.selectedTimeH).toBe(3);
     expect(laterModel.markers.find((marker) => marker.label === "Brain")?.amountMg).toBe(12);
+  });
+
+  it("declares the asset-safe procedural fallback metadata", () => {
+    const model = getThreeBodyPrototypeModel(curve([point({})]), 0);
+
+    expect(model.metadata).toEqual(THREE_BODY_FALLBACK_METADATA);
+    expect(model.metadata.modelSource).toBe("procedural-fallback");
+    expect(model.metadata.anatomicalPrecision).toBe("schematic only");
+    expect(model.metadata.licenseNote).toContain("no third-party 3D asset");
   });
 });

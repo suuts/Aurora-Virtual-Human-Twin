@@ -5,17 +5,28 @@ import {
   type ImportedEvidenceEntry,
 } from "./evidenceJsonModel";
 import { buildEvidenceGateReviews } from "./evidenceGateReviewModel";
+import {
+  buildGateEvidenceQualitySummaries,
+  type EvidenceQualityReview,
+} from "./evidenceQualityRubricModel";
+import { getVimanaCheckpointDisplayName } from "./vimanaHarnessModel";
 
 export function EvidenceToGateReviewPanel({
+  evidenceQualityReviews = [],
   importedEntries = [],
   onReviewerNotesChange,
   reviewerNotes,
 }: {
+  evidenceQualityReviews?: EvidenceQualityReview[];
   importedEntries?: ImportedEvidenceEntry[];
   onReviewerNotesChange?: (notes: Record<string, string>) => void;
   reviewerNotes?: Record<string, string>;
 }) {
   const reviews = buildEvidenceGateReviews(importedEntries);
+  const qualitySummaries = buildGateEvidenceQualitySummaries(
+    importedEntries,
+    evidenceQualityReviews,
+  );
   const [internalReviewerNotes, setInternalReviewerNotes] = useState<
     Record<string, string>
   >({});
@@ -31,12 +42,12 @@ export function EvidenceToGateReviewPanel({
       <div style={headerStyle}>
         <div>
           <h2 id="evidence-gate-review-title" style={sectionTitleStyle}>
-            Evidence-to-Gate Review
+            Evidence-to-Checkpoint Review
           </h2>
           <p style={bodyTextStyle}>
-            Imported or placeholder evidence can be reviewed against the Gen 7
-            gates here. Evidence review is not validation, and gate status
-            changes remain manual.
+            Imported or placeholder evidence can be reviewed against the Vimana
+            validation checkpoints here. Evidence review is not validation, and
+            checkpoint status changes remain manual.
           </p>
         </div>
         <span style={statusBadgeStyle}>Review only</span>
@@ -53,12 +64,16 @@ export function EvidenceToGateReviewPanel({
       <div style={gateGridStyle}>
         {reviews.map((review) => {
           const noteId = getReviewNoteId(review.gateName);
+          const qualitySummary = qualitySummaries.find(
+            (summary) => summary.gateName === review.gateName,
+          );
+          const checkpointName = getVimanaCheckpointDisplayName(review.gateName);
 
           return (
             <article key={review.gateName} style={gateCardStyle}>
               <div style={gateCardHeaderStyle}>
                 <div>
-                  <h3 style={cardTitleStyle}>{review.gateName}</h3>
+                  <h3 style={cardTitleStyle}>{checkpointName}</h3>
                   <p style={cardTextStyle}>{review.missingEvidenceWarning}</p>
                 </div>
                 <span style={getReviewStatusStyle(review.suggestedReviewStatus)}>
@@ -70,6 +85,30 @@ export function EvidenceToGateReviewPanel({
                 label="Evidence status summary"
                 value={review.evidenceStatusSummary.join("; ")}
               />
+              <div style={qualitySummaryStyle}>
+                <DetailLine
+                  label="Linked evidence entries"
+                  value={String(qualitySummary?.linkedEvidenceCount ?? 0)}
+                />
+                <DetailLine
+                  label="Quality reviewed"
+                  value={String(qualitySummary?.reviewedCount ?? 0)}
+                />
+                <DetailLine
+                  label="Usable for planning"
+                  value={String(qualitySummary?.usableForPlanningCount ?? 0)}
+                />
+                <DetailLine
+                  label="Insufficient / conflicting / rejected"
+                  value={String(
+                    qualitySummary?.insufficientConflictingRejected ?? 0,
+                  )}
+                />
+                <p style={cardTextStyle}>
+                  {qualitySummary?.missingQualityReviewWarning ??
+                    "No quality review summary available."}
+                </p>
+              </div>
 
               <div style={{ marginBottom: "12px" }}>
                 <div style={smallLabelStyle}>Required evidence checklist</div>
@@ -83,7 +122,9 @@ export function EvidenceToGateReviewPanel({
               <div style={{ marginBottom: "12px" }}>
                 <div style={smallLabelStyle}>Linked evidence entries</div>
                 {review.linkedEvidenceEntries.length === 0 ? (
-                  <p style={emptyStateStyle}>No evidence supplied for this gate.</p>
+                  <p style={emptyStateStyle}>
+                    No evidence supplied for this checkpoint.
+                  </p>
                 ) : (
                   <div style={linkedEvidenceGridStyle}>
                     {review.linkedEvidenceEntries.map((entry, index) => (
@@ -124,7 +165,7 @@ export function EvidenceToGateReviewPanel({
                 Reviewer note
               </label>
               <textarea
-                aria-label={`Reviewer note for ${review.gateName}`}
+                aria-label={`Reviewer note for ${checkpointName}`}
                 id={noteId}
                 onChange={(event) =>
                   updateReviewerNotes({
@@ -346,6 +387,14 @@ const provenanceStyle: CSSProperties = {
   margin: "10px 0 0",
   paddingTop: "9px",
   textTransform: "uppercase",
+};
+
+const qualitySummaryStyle: CSSProperties = {
+  border: "1px solid #dbe4ef",
+  borderRadius: "8px",
+  background: "#f8fafc",
+  marginBottom: "12px",
+  padding: "10px",
 };
 
 const sectionTitleStyle: CSSProperties = {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  appModeOptions,
   getDatasetResetState,
   getDefaultAppMode,
   getDefaultSelectedBenchmarkId,
@@ -8,6 +9,13 @@ import {
 describe("selection model", () => {
   it("defaults the top-level mode to Small Molecule PBPK", () => {
     expect(getDefaultAppMode()).toBe("small-molecule-pbpk");
+  });
+
+  it("uses the Vimana-first nanocarrier mode label", () => {
+    expect(appModeOptions.map((option) => option.label)).toEqual([
+      "Small Molecule PBPK",
+      "Vimana Nanocarrier Candidate",
+    ]);
   });
 
   it("resets MVP-3 selection to the first compound in that dataset", () => {

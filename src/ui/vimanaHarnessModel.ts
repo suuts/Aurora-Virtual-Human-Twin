@@ -17,6 +17,7 @@ export interface VimanaArchitectureLayer {
 }
 
 export interface VimanaGate {
+  displayName: string;
   failureCriteriaPlaceholder: string;
   name: string;
   passCriteriaPlaceholder: string;
@@ -52,11 +53,11 @@ export interface VimanaHarness {
 }
 
 export const vimanaHarness: VimanaHarness = {
-  title: "BPMO–PEtG–ELH Candidate Test Harness",
+  title: "Vimana Validation Checkpoints",
   nonClaim:
     "This is a theoretical validation-planning harness. It does not show experimental results.",
   framingNotes: [
-    "BPMO–PEtG–ELH is theoretical only.",
+    "BPMO-PEtG-ELH is theoretical only.",
     "It is not synthesized, not characterized, not experimentally validated, and not clinical.",
     "This harness is for validation planning and public education only.",
     "It does not imply success or readiness for handoff.",
@@ -96,9 +97,19 @@ export const vimanaHarness: VimanaHarness = {
   gates: [
     {
       name: "Gate 1: Physicochemical assembly identity",
+      displayName: "Checkpoint 1 - Assembly identity and colloidal definition",
       tests:
-        "Whether the complete architecture forms reproducibly and can be distinguished from aggregates or mixtures.",
-      requiredEvidence: ["DLS", "NTA", "cryo-TEM", "nitrogen sorption", "FTIR / XPS", "TGA"],
+        "Whether the complete architecture forms reproducibly, has colloidal definition, and can be distinguished from aggregates or mixtures.",
+      requiredEvidence: [
+        "DLS",
+        "NTA",
+        "zeta potential",
+        "cryo-TEM / TEM",
+        "nitrogen sorption",
+        "FTIR / XPS",
+        "TGA",
+        "payload loading/recovery",
+      ],
       passCriteriaPlaceholder:
         "Placeholder: predefined identity and reproducibility criteria are met.",
       failureCriteriaPlaceholder:
@@ -107,9 +118,18 @@ export const vimanaHarness: VimanaHarness = {
     },
     {
       name: "Gate 2: Gate stability and trigger fidelity",
+      displayName:
+        "Checkpoint 2 - Gate stability, leakage, and triggered-release fidelity",
       tests:
-        "Whether the PEtG gate limits leakage before challenge and opens under the intended trigger.",
-      requiredEvidence: ["leakage assay", "trigger-release assay", "LC-MS/MS gate-product tracking"],
+        "Whether the PEtG gate limits leakage before challenge and has interpretable triggered-release fidelity against controls.",
+      requiredEvidence: [
+        "baseline leakage assay",
+        "trigger-release assay",
+        "release kinetics",
+        "LC-MS/MS gate-product tracking",
+        "inactive/non-cleavable gate control",
+        "no-gate comparator",
+      ],
       passCriteriaPlaceholder:
         "Placeholder: leakage and trigger-response criteria are met against controls.",
       failureCriteriaPlaceholder:
@@ -118,12 +138,15 @@ export const vimanaHarness: VimanaHarness = {
     },
     {
       name: "Gate 3: Core degradation and product identity",
+      displayName: "Checkpoint 3 - Core degradation and terminal-product identity",
       tests:
         "Whether BPMO degradation products and residual silicon-containing material can be identified and recovered.",
       requiredEvidence: [
+        "degradation-product identity",
+        "soluble silicon species tracking",
         "ICP-MS / ICP-OES silicon tracking",
-        "LC-MS/MS gate-product tracking",
-        "oxalate / glyoxylate burden check",
+        "residual particulate material accounting",
+        "oxalate/glyoxylate burden checks where relevant",
       ],
       passCriteriaPlaceholder:
         "Placeholder: terminal products and residual material are bounded by the study design.",
@@ -133,16 +156,18 @@ export const vimanaHarness: VimanaHarness = {
     },
     {
       name: "Gate 4: Biological interface and cellular handling",
+      displayName: "Checkpoint 4 - Biological interface and cellular handling",
       tests:
         "Whether the hull and complete vehicle have distinguishable cellular handling and immune-interface behavior.",
       requiredEvidence: [
+        "protein corona assessment",
         "complement activation",
         "cytokine panel",
         "hemolysis",
         "macrophage uptake screen",
-        "protein corona assessment",
         "FRET lipid-mixing assay",
         "content-mixing assay",
+        "aggregation versus fusion controls",
       ],
       passCriteriaPlaceholder:
         "Placeholder: biological-interface results are interpretable relative to controls.",
@@ -152,13 +177,19 @@ export const vimanaHarness: VimanaHarness = {
     },
     {
       name: "Gate 5: Fluxus mass-balance recovery",
+      displayName:
+        "Checkpoint 5 - Material-fate recovery and mass-balance accounting",
       tests:
         "Whether material, payload, gate products, and residues can be tracked across recovery routes and retained fractions.",
       requiredEvidence: [
-        "ICP-MS / ICP-OES silicon tracking",
-        "LC-MS/MS gate-product tracking",
-        "blood/urine/feces mapping",
-        "organ retention accounting",
+        "blood persistence",
+        "urine recovery",
+        "fecal/hepatobiliary recovery",
+        "liver/spleen/macrophage-rich retention",
+        "kidney/renal-boundary burden",
+        "residual tissue burden",
+        "unaccounted material",
+        "mass-balance recovery",
       ],
       passCriteriaPlaceholder:
         "Placeholder: recovery and unaccounted-material boundaries meet the study plan.",
@@ -170,22 +201,39 @@ export const vimanaHarness: VimanaHarness = {
   assayExamples: [
     "DLS",
     "NTA",
-    "cryo-TEM",
+    "zeta potential",
+    "cryo-TEM / TEM",
     "nitrogen sorption",
     "FTIR / XPS",
     "TGA",
-    "leakage assay",
+    "payload loading/recovery",
+    "baseline leakage assay",
     "trigger-release assay",
+    "release kinetics",
     "ICP-MS / ICP-OES silicon tracking",
     "LC-MS/MS gate-product tracking",
-    "oxalate / glyoxylate burden check",
+    "inactive/non-cleavable gate control",
+    "no-gate comparator",
+    "degradation-product identity",
+    "soluble silicon species tracking",
+    "residual particulate material accounting",
+    "oxalate/glyoxylate burden checks where relevant",
+    "protein corona assessment",
     "complement activation",
     "cytokine panel",
     "hemolysis",
     "macrophage uptake screen",
-    "protein corona assessment",
     "FRET lipid-mixing assay",
     "content-mixing assay",
+    "aggregation versus fusion controls",
+    "blood persistence",
+    "urine recovery",
+    "fecal/hepatobiliary recovery",
+    "liver/spleen/macrophage-rich retention",
+    "kidney/renal-boundary burden",
+    "residual tissue burden",
+    "unaccounted material",
+    "mass-balance recovery",
   ],
   controlsRequired: [
     "Classical SBA-15 / MCM-41 persistence baseline",
@@ -252,6 +300,13 @@ export function getVimanaGateStatus(
   return statuses[gateName] ?? "Not evaluated";
 }
 
+export function getVimanaCheckpointDisplayName(gateName: string): string {
+  return (
+    getVimanaHarness().gates.find((gate) => gate.name === gateName)
+      ?.displayName ?? gateName
+  );
+}
+
 export function evaluateVimanaDecision(
   statuses: VimanaGateStatusMap,
   gates: VimanaGate[] = getVimanaHarness().gates,
@@ -264,7 +319,7 @@ export function evaluateVimanaDecision(
     explanation: VIMANA_DECISION_EXPLANATIONS[decision],
     dependencyWarnings: getVimanaDependencyWarnings(statuses),
     trace: gates.map((gate) => ({
-      gateName: gate.name,
+      gateName: gate.displayName,
       status: getVimanaGateStatus(statuses, gate.name),
       whyItMatters: gate.tests,
     })),
@@ -285,7 +340,7 @@ export function getVimanaDependencyWarnings(
     getVimanaGateStatus(statuses, gate3) !== "Pass"
   ) {
     warnings.push(
-      "Gate 5 cannot be treated as complete unless Gate 3 has passed core degradation and product-identity review.",
+      "Checkpoint 5 cannot be treated as complete unless Checkpoint 3 has passed core degradation and terminal-product identity review.",
     );
   }
 
@@ -294,7 +349,7 @@ export function getVimanaDependencyWarnings(
     getVimanaGateStatus(statuses, gate1) !== "Pass"
   ) {
     warnings.push(
-      "Gate 4 cannot justify biological-interface claims unless Gate 1 has passed assembly-identity review.",
+      "Checkpoint 4 cannot justify biological-interface claims unless Checkpoint 1 has passed assembly identity and colloidal definition review.",
     );
   }
 
@@ -340,6 +395,7 @@ export function getVimanaHarnessSearchText(): string {
     ]),
     ...harness.gates.flatMap((gate) => [
       gate.name,
+      gate.displayName,
       gate.tests,
       gate.passCriteriaPlaceholder,
       gate.failureCriteriaPlaceholder,

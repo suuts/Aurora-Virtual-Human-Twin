@@ -1,0 +1,1 @@
+export { LocalDataPrivacyPanel } from "../LocalDataPrivacyPanel";

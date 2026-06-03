@@ -15,9 +15,9 @@ export const appModeOptions: Array<{
   },
   {
     id: "materials-atlas",
-    label: "Materials Atlas / Nanocarrier Prototype",
+    label: "Vimana Nanocarrier Candidate",
     description:
-      "Qualitative materials-atlas prototype for theoretical nanocarrier comparison.",
+      "BPMO-PEtG-ELH candidate planning workspace with comparator materials kept as reference baselines.",
   },
 ];
 

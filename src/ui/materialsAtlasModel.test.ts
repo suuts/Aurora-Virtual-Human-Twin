@@ -61,8 +61,15 @@ describe("materials atlas model", () => {
   it("describes the Vimana candidate as theoretical and non-validated", () => {
     const candidate = getVimanaCandidate();
 
-    expect(candidate.name).toBe("BPMO-PEtG-ELH provisional handoff candidate");
-    expect(candidate.layers).toEqual(["BPMO core", "PEtG gate", "ELH hull"]);
+    expect(candidate.name).toBe("BPMO-PEtG-ELH Vimana nanocarrier candidate");
+    expect(candidate.layers).toEqual([
+      "BPMO core",
+      "PEtG gate",
+      "ELH hull",
+      "payload",
+      "degradation/byproduct ledger",
+      "material-fate ledger",
+    ]);
     expect(candidate.status).toContain("theoretical");
     expect(candidate.nonClaim).toContain("not experimentally validated");
     expect(candidate.nonClaim).toContain("not clinical");

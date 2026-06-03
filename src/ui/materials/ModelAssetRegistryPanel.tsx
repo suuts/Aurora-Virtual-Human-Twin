@@ -1,0 +1,1 @@
+export { ModelAssetRegistryPanel } from "../ModelAssetRegistryPanel";

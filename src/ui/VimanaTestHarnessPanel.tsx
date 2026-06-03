@@ -1,9 +1,10 @@
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { VimanaMaterialLedgerPanel } from "./VimanaMaterialLedgerPanel";
 import { VimanaScenarioBuilderPanel } from "./VimanaScenarioBuilderPanel";
 import {
   evaluateVimanaDecision,
   getDefaultVimanaGateStatuses,
+  getVimanaCheckpointDisplayName,
   getVimanaGateStatus,
   resetVimanaGateStatuses,
   type HarnessGateStatus,
@@ -12,6 +13,12 @@ import {
 } from "./vimanaHarnessModel";
 import { getVimanaHarness } from "./vimanaHarnessModel";
 import type { VimanaScenarioInputs } from "./vimanaScenarioModel";
+import {
+  isMaterialsWorkspaceSectionExpanded,
+  materialsWorkspaceNavigationItems,
+  type MaterialsWorkspaceExpansionState,
+  type MaterialsWorkspaceSectionId,
+} from "./materialsWorkspaceNavigationModel";
 
 const STATUS_STYLES: Record<HarnessGateStatus, CSSProperties> = {
   Pass: {
@@ -70,12 +77,16 @@ export function VimanaTestHarnessPanel({
   gateStatuses,
   onGateStatusesChange,
   onScenarioInputsChange,
+  onWorkspaceSectionToggle,
   scenarioInputs,
+  workspaceExpansion,
 }: {
   gateStatuses?: VimanaGateStatusMap;
   onGateStatusesChange?: (statuses: VimanaGateStatusMap) => void;
   onScenarioInputsChange?: (inputs: VimanaScenarioInputs) => void;
+  onWorkspaceSectionToggle?: (id: MaterialsWorkspaceSectionId) => void;
   scenarioInputs?: VimanaScenarioInputs;
+  workspaceExpansion?: MaterialsWorkspaceExpansionState;
 }) {
   const harness = getVimanaHarness();
   const [selectedGateName, setSelectedGateName] = useState(
@@ -86,6 +97,10 @@ export function VimanaTestHarnessPanel({
   );
   const activeGateStatuses = gateStatuses ?? internalGateStatuses;
   const decisionResult = evaluateVimanaDecision(activeGateStatuses, harness.gates);
+  const harnessExpanded = isMaterialsWorkspaceSectionExpanded(
+    workspaceExpansion,
+    "vimana-candidate-harness",
+  );
 
   function updateGateStatuses(statuses: VimanaGateStatusMap) {
     setInternalGateStatuses(statuses);
@@ -106,7 +121,11 @@ export function VimanaTestHarnessPanel({
   }
 
   return (
-    <section aria-labelledby="vimana-harness-title" style={panelStyle}>
+    <section
+      aria-labelledby="vimana-harness-title"
+      id="vimana-candidate-harness"
+      style={panelStyle}
+    >
       <div
         style={{
           display: "flex",
@@ -122,10 +141,29 @@ export function VimanaTestHarnessPanel({
             {harness.title}
           </h2>
           <p style={bodyTextStyle}>{harness.nonClaim}</p>
+          <p style={{ ...bodyTextStyle, marginTop: "6px" }}>
+            {getWorkspaceDescription("vimana-candidate-harness")}
+          </p>
         </div>
-        <span style={decisionDefaultStyle}>{harness.decisionDefault}</span>
+        <div style={headerActionStyle}>
+          <span style={decisionDefaultStyle}>{harness.decisionDefault}</span>
+          <button
+            aria-controls="vimana-candidate-harness-content"
+            aria-expanded={harnessExpanded}
+            aria-label={`${harnessExpanded ? "Collapse" : "Expand"} Vimana Validation Checkpoints`}
+            onClick={() => onWorkspaceSectionToggle?.("vimana-candidate-harness")}
+            style={collapseButtonStyle}
+            type="button"
+          >
+            {harnessExpanded ? "Hide" : "Show"}
+          </button>
+        </div>
       </div>
 
+      <div
+        id="vimana-candidate-harness-content"
+        style={{ display: harnessExpanded ? "block" : "none" }}
+      >
       <section style={{ ...ruleBoxStyle, marginBottom: "16px" }}>
         <h3 style={subheadingStyle}>Scientific Framing</h3>
         <ul style={listStyle}>
@@ -153,21 +191,50 @@ export function VimanaTestHarnessPanel({
         </div>
       </section>
 
-      <section style={{ marginBottom: "16px" }}>
+      <HarnessSubsection
+        description={getWorkspaceDescription("vimana-material-ledger-shell")}
+        expanded={isMaterialsWorkspaceSectionExpanded(
+          workspaceExpansion,
+          "vimana-material-ledger-shell",
+        )}
+        id="vimana-material-ledger-shell"
+        onToggle={onWorkspaceSectionToggle}
+        title="Vimana Material-Ledger Shell"
+      >
         <VimanaMaterialLedgerPanel />
-      </section>
+      </HarnessSubsection>
 
-      <section style={{ marginBottom: "16px" }}>
+      <HarnessSubsection
+        description={getWorkspaceDescription("scenario-builder")}
+        expanded={isMaterialsWorkspaceSectionExpanded(
+          workspaceExpansion,
+          "scenario-builder",
+        )}
+        id="scenario-builder"
+        onToggle={onWorkspaceSectionToggle}
+        title="Scenario Builder"
+      >
         <VimanaScenarioBuilderPanel
           onScenarioInputsChange={onScenarioInputsChange}
           scenarioInputs={scenarioInputs}
         />
-      </section>
+      </HarnessSubsection>
 
-      <section style={{ marginBottom: "16px" }}>
-        <h3 style={subheadingStyle}>Gen 7 Validation Ladder</h3>
+      <HarnessSubsection
+        description={getWorkspaceDescription("gen7-validation-ladder")}
+        expanded={isMaterialsWorkspaceSectionExpanded(
+          workspaceExpansion,
+          "gen7-validation-ladder",
+        )}
+        id="gen7-validation-ladder"
+        onToggle={onWorkspaceSectionToggle}
+        title="Vimana Validation Checkpoints"
+      >
         <p style={{ ...bodyTextStyle, marginBottom: "10px" }}>
-          Selected planning gate: {selectedGateName || "None"}
+          Selected planning checkpoint:{" "}
+          {selectedGateName
+            ? getVimanaCheckpointDisplayName(selectedGateName)
+            : "None"}
         </p>
 
         <section aria-live="polite" style={decisionEngineStyle}>
@@ -193,7 +260,7 @@ export function VimanaTestHarnessPanel({
           <p style={{ ...bodyTextStyle, marginTop: "8px", fontWeight: 750 }}>
             This is an educational decision model for validation planning only.
             It is not experimental evidence, regulatory qualification, or
-            clinical validation. It does not validate BPMO–PEtG–ELH or provide
+            clinical validation. It does not validate BPMO-PEtG-ELH or provide
             clinical, dosing, regulatory, or treatment guidance.
           </p>
         </section>
@@ -225,7 +292,7 @@ export function VimanaTestHarnessPanel({
                     marginBottom: "10px",
                   }}
                 >
-                  <h4 style={cardTitleStyle}>{gate.name}</h4>
+                  <h4 style={cardTitleStyle}>{gate.displayName}</h4>
                   <div>
                     <div style={smallLabelStyle}>Current status</div>
                     <StatusBadge status={currentStatus} />
@@ -259,7 +326,7 @@ export function VimanaTestHarnessPanel({
                       return (
                         <button
                           key={status}
-                          aria-label={`Set ${gate.name} to ${status}`}
+                          aria-label={`Set ${gate.displayName} to ${status}`}
                           aria-pressed={active}
                           onClick={(event) => {
                             event.stopPropagation();
@@ -285,15 +352,15 @@ export function VimanaTestHarnessPanel({
         </div>
 
         <section style={{ ...warningBoxStyle, marginTop: "14px" }}>
-          <h4 style={subheadingStyle}>Gate Dependency Warning</h4>
+          <h4 style={subheadingStyle}>Checkpoint Dependency Warning</h4>
           <ul style={listStyle}>
             <li>
-              Gate 5 cannot be treated as complete if Gate 3 is Fail or Not
-              evaluated.
+              Checkpoint 5 cannot be treated as complete if Checkpoint 3 is
+              Fail or Not evaluated.
             </li>
             <li>
-              Gate 4 cannot justify biological-interface claims if Gate 1 is
-              Fail or Not evaluated.
+              Checkpoint 4 cannot justify biological-interface claims if
+              Checkpoint 1 is Fail or Not evaluated.
             </li>
           </ul>
           {decisionResult.dependencyWarnings.length > 0 ? (
@@ -326,7 +393,7 @@ export function VimanaTestHarnessPanel({
             ))}
           </div>
         </section>
-      </section>
+      </HarnessSubsection>
 
       <section style={{ marginBottom: "16px" }}>
         <h3 style={subheadingStyle}>Assay Examples</h3>
@@ -376,6 +443,7 @@ export function VimanaTestHarnessPanel({
           ))}
         </div>
       </section>
+      </div>
     </section>
   );
 }
@@ -429,6 +497,55 @@ function DecisionBadge({ decision }: { decision: VimanaDecision }) {
   );
 }
 
+function HarnessSubsection({
+  children,
+  description,
+  expanded,
+  id,
+  onToggle,
+  title,
+}: {
+  children: ReactNode;
+  description: string;
+  expanded: boolean;
+  id: MaterialsWorkspaceSectionId;
+  onToggle?: (id: MaterialsWorkspaceSectionId) => void;
+  title: string;
+}) {
+  const contentId = `${id}-content`;
+
+  return (
+    <section id={id} style={subsectionShellStyle}>
+      <div style={subsectionHeaderStyle}>
+        <div>
+          <h3 style={subheadingStyle}>{title}</h3>
+          <p style={bodyTextStyle}>{description}</p>
+        </div>
+        <button
+          aria-controls={contentId}
+          aria-expanded={expanded}
+          aria-label={`${expanded ? "Collapse" : "Expand"} ${title}`}
+          onClick={() => onToggle?.(id)}
+          style={collapseButtonStyle}
+          type="button"
+        >
+          {expanded ? "Hide" : "Show"}
+        </button>
+      </div>
+      <div id={contentId} style={{ display: expanded ? "block" : "none" }}>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+function getWorkspaceDescription(id: MaterialsWorkspaceSectionId): string {
+  return (
+    materialsWorkspaceNavigationItems.find((item) => item.id === id)
+      ?.description ?? ""
+  );
+}
+
 const bodyTextStyle: CSSProperties = {
   margin: 0,
   color: "#475569",
@@ -448,6 +565,17 @@ const cardTitleStyle: CSSProperties = {
   color: "#1f2937",
   fontSize: "15px",
   lineHeight: 1.3,
+};
+
+const collapseButtonStyle: CSSProperties = {
+  border: "1px solid #cbd5e1",
+  borderRadius: "6px",
+  background: "#ffffff",
+  color: "#334155",
+  cursor: "pointer",
+  fontSize: "13px",
+  fontWeight: 850,
+  padding: "8px 10px",
 };
 
 const chipStyle: CSSProperties = {
@@ -540,6 +668,13 @@ const gridStyle: CSSProperties = {
   gap: "12px",
 };
 
+const headerActionStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  gap: "8px",
+  flexWrap: "wrap",
+};
+
 const inactiveStatusButtonStyle: CSSProperties = {
   background: "#ffffff",
   borderColor: "#cbd5e1",
@@ -612,6 +747,23 @@ const statusButtonStyle: CSSProperties = {
   fontWeight: 800,
   lineHeight: 1.2,
   padding: "5px 9px",
+};
+
+const subsectionHeaderStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "flex-start",
+  justifyContent: "space-between",
+  gap: "12px",
+  flexWrap: "wrap",
+  marginBottom: "12px",
+};
+
+const subsectionShellStyle: CSSProperties = {
+  border: "1px solid #e5eaf0",
+  borderRadius: "8px",
+  background: "#f8fafc",
+  marginBottom: "16px",
+  padding: "12px",
 };
 
 const traceHeaderStyle: CSSProperties = {

@@ -11,24 +11,54 @@ import {
   type PlanningSessionState,
   type StorageLike,
 } from "./sessionBundleModel";
+import { REVIEW_BUNDLE_DATA_HANDLING_DISCLAIMER } from "./localDataPrivacyModel";
 
 export function SessionSaveReviewBundlePanel({
+  bundleText: controlledBundleText,
+  hasSavedSession: controlledHasSavedSession,
+  onBundleTextChange,
+  onHasSavedSessionChange,
   onRestoreSession,
   session,
 }: {
+  bundleText?: string;
+  hasSavedSession?: boolean;
+  onBundleTextChange?: (text: string) => void;
+  onHasSavedSessionChange?: (exists: boolean) => void;
   onRestoreSession: (session: PlanningSessionState) => void;
   session: PlanningSessionState;
 }) {
-  const [bundleText, setBundleText] = useState("");
-  const [hasSavedSession, setHasSavedSession] = useState(false);
+  const [internalBundleText, setInternalBundleText] = useState("");
+  const [internalHasSavedSession, setInternalHasSavedSession] = useState(false);
   const [message, setMessage] = useState(
     "No session action yet. Saved and imported states remain planning records only.",
   );
+  const bundleText = controlledBundleText ?? internalBundleText;
+  const hasSavedSession =
+    controlledHasSavedSession ?? internalHasSavedSession;
   const summary = getSessionSummary(session, hasSavedSession);
 
   useEffect(() => {
-    setHasSavedSession(hasSavedPlanningSession(getBrowserStorage()));
+    updateHasSavedSession(hasSavedPlanningSession(getBrowserStorage()));
   }, []);
+
+  function updateBundleText(nextText: string) {
+    if (onBundleTextChange !== undefined) {
+      onBundleTextChange(nextText);
+      return;
+    }
+
+    setInternalBundleText(nextText);
+  }
+
+  function updateHasSavedSession(exists: boolean) {
+    if (onHasSavedSessionChange !== undefined) {
+      onHasSavedSessionChange(exists);
+      return;
+    }
+
+    setInternalHasSavedSession(exists);
+  }
 
   function saveSessionLocally() {
     const storage = getBrowserStorage();
@@ -39,7 +69,7 @@ export function SessionSaveReviewBundlePanel({
     }
 
     savePlanningSessionToStorage(storage, session);
-    setHasSavedSession(true);
+    updateHasSavedSession(true);
     setMessage(
       "Session saved locally as user-generated planning state only. It is not evidence or validation.",
     );
@@ -61,9 +91,9 @@ export function SessionSaveReviewBundlePanel({
     }
 
     onRestoreSession(restorePlanningSessionFromBundle(result.bundle, session));
-    setHasSavedSession(true);
+    updateHasSavedSession(true);
     setMessage(
-      "Loaded user-saved / planning state only. Restored gate statuses are saved choices, not evidence.",
+      "Loaded user-saved / planning state only. Restored checkpoint statuses are saved choices, not evidence.",
     );
   }
 
@@ -76,12 +106,12 @@ export function SessionSaveReviewBundlePanel({
     }
 
     clearPlanningSessionFromStorage(storage);
-    setHasSavedSession(false);
+    updateHasSavedSession(false);
     setMessage("Local saved planning session cleared.");
   }
 
   function exportReviewBundle() {
-    setBundleText(exportReviewBundleJson(session));
+    updateBundleText(exportReviewBundleJson(session));
     setMessage(
       "Review bundle JSON exported into the text area as a planning record only.",
     );
@@ -123,6 +153,9 @@ export function SessionSaveReviewBundlePanel({
           Saving a session preserves planning choices only. It does not create
           or verify evidence.
         </p>
+        <p style={{ ...bodyTextStyle, marginTop: "8px" }}>
+          {REVIEW_BUNDLE_DATA_HANDLING_DISCLAIMER}
+        </p>
       </section>
 
       <section style={summaryStyle}>
@@ -134,6 +167,43 @@ export function SessionSaveReviewBundlePanel({
           <div style={smallLabelStyle}>Imported evidence entries</div>
           <p style={bodyTextStyle}>{summary.evidenceEntryCount}</p>
         </div>
+        <div>
+          <div style={smallLabelStyle}>Imported reference entries</div>
+          <p style={bodyTextStyle}>{summary.referenceEntryCount}</p>
+        </div>
+        <div>
+          <div style={smallLabelStyle}>Claim ledger entries</div>
+          <p style={bodyTextStyle}>{summary.claimEntryCount}</p>
+        </div>
+        <div>
+          <div style={smallLabelStyle}>Compound registry entries</div>
+          <p style={bodyTextStyle}>{summary.compoundRegistryEntryCount}</p>
+        </div>
+        <div>
+          <div style={smallLabelStyle}>Evidence quality reviews</div>
+          <p style={bodyTextStyle}>{summary.evidenceQualityReviewCount}</p>
+        </div>
+        <div>
+          <div style={smallLabelStyle}>3D model asset registry</div>
+          <p style={bodyTextStyle}>
+            Assets: {summary.modelAssetEntryCount}; missing license:{" "}
+            {summary.modelAssetMissingLicenseCount}
+          </p>
+        </div>
+        <div>
+          <div style={smallLabelStyle}>Nanocarrier parameter packs</div>
+          <p style={bodyTextStyle}>
+            Packs: {summary.nanocarrierParameterPackCount}; readiness:{" "}
+            {summary.nanocarrierParameterPackReadinessState}
+          </p>
+        </div>
+        <div>
+          <div style={smallLabelStyle}>Release blockers / needs work</div>
+          <p style={bodyTextStyle}>
+            Blocker: {summary.releaseReadinessBlockerCount}; Needs work:{" "}
+            {summary.releaseReadinessNeedsWorkCount}
+          </p>
+        </div>
         <SummaryCounts
           counts={[
             ["Pass", summary.gateStatusCounts.Pass],
@@ -141,7 +211,7 @@ export function SessionSaveReviewBundlePanel({
             ["Fail", summary.gateStatusCounts.Fail],
             ["Not evaluated", summary.gateStatusCounts["Not evaluated"]],
           ]}
-          label="Gate statuses"
+          label="Validation checkpoint statuses"
         />
         <SummaryCounts
           counts={[
@@ -195,7 +265,7 @@ export function SessionSaveReviewBundlePanel({
         </label>
         <textarea
           id="review-bundle-json"
-          onChange={(event) => setBundleText(event.target.value)}
+          onChange={(event) => updateBundleText(event.target.value)}
           placeholder="Paste or export review bundle JSON here. Imported bundles remain user-saved planning state only."
           style={textAreaStyle}
           value={bundleText}

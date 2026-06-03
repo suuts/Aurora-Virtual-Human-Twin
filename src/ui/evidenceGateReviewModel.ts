@@ -3,7 +3,11 @@ import {
   formatEvidenceValue,
   type ImportedEvidenceEntry,
 } from "./evidenceJsonModel";
-import { getVimanaHarness, type VimanaGate } from "./vimanaHarnessModel";
+import {
+  getVimanaCheckpointDisplayName,
+  getVimanaHarness,
+  type VimanaGate,
+} from "./vimanaHarnessModel";
 
 export type EvidenceGateReviewStatus =
   | "No evidence"
@@ -77,7 +81,7 @@ export function getGateEvidenceWarning(
   const suggestedStatus = getSuggestedGateReviewStatus(linkedEvidenceEntries);
 
   if (suggestedStatus === "No evidence") {
-    return "No evidence supplied for this gate.";
+    return "No evidence supplied for this checkpoint.";
   }
 
   if (suggestedStatus === "Evidence conflicting") {
@@ -115,13 +119,14 @@ export function getEvidenceGateReviewSearchText(
   const reviews = buildEvidenceGateReviews(entries);
 
   return [
-    "Evidence-to-Gate Review",
+    "Evidence-to-Checkpoint Review",
     "Evidence review is not validation.",
     "User-supplied / unverified.",
-    "No evidence supplied for this gate.",
+    "No evidence supplied for this checkpoint.",
     "Human review is required before any validation status is changed.",
     ...reviews.flatMap((review) => [
       review.gateName,
+      getVimanaCheckpointDisplayName(review.gateName),
       review.suggestedReviewStatus,
       review.missingEvidenceWarning,
       ...review.evidenceStatusSummary,

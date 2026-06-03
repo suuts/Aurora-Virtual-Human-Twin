@@ -40,8 +40,8 @@ function evidenceWithStatus(
   };
 }
 
-describe("evidence-to-gate review workflow", () => {
-  it("builds a no-evidence review for every Gen 7 gate by default", () => {
+describe("evidence-to-checkpoint review workflow", () => {
+  it("builds a no-evidence review for every Vimana checkpoint by default", () => {
     const harness = getVimanaHarness();
     const reviews = buildEvidenceGateReviews([], harness.gates);
 
@@ -53,7 +53,7 @@ describe("evidence-to-gate review workflow", () => {
       reviews.every(
         (review) =>
           review.missingEvidenceWarning ===
-          "No evidence supplied for this gate.",
+          "No evidence supplied for this checkpoint.",
       ),
     ).toBe(true);
   });
@@ -63,7 +63,7 @@ describe("evidence-to-gate review workflow", () => {
       <EvidenceToGateReviewPanel importedEntries={[gate1Evidence]} />,
     );
 
-    expect(html).toContain("Evidence-to-Gate Review");
+    expect(html).toContain("Evidence-to-Checkpoint Review");
     expect(html).toContain("Gate 1 user supplied evidence placeholder");
     expect(html).toContain("User-supplied / unverified.");
     expect(html).toContain(
@@ -74,7 +74,7 @@ describe("evidence-to-gate review workflow", () => {
   it("shows a missing evidence warning for gates without linked entries", () => {
     const html = renderToStaticMarkup(<EvidenceToGateReviewPanel />);
 
-    expect(html).toContain("No evidence supplied for this gate.");
+    expect(html).toContain("No evidence supplied for this checkpoint.");
   });
 
   it("summarizes conflicting, incomplete, and ready-for-review evidence safely", () => {
@@ -102,10 +102,12 @@ describe("evidence-to-gate review workflow", () => {
     expect(gate1Review.requiredEvidenceChecklist).toEqual([
       "DLS",
       "NTA",
-      "cryo-TEM",
+      "zeta potential",
+      "cryo-TEM / TEM",
       "nitrogen sorption",
       "FTIR / XPS",
       "TGA",
+      "payload loading/recovery",
     ]);
   });
 

@@ -80,12 +80,12 @@ describe("evidence input schema", () => {
 
     expect(html).toContain("Planning schemas are not evidence");
     expect(html).toContain(
-      "A validation gate should not be marked Pass unless evidence is supplied, traceable, and interpretable against controls.",
+      "A validation checkpoint should not be marked Pass unless evidence is supplied, traceable, and interpretable against controls.",
     );
     expect(html).toContain("No evidence supplied");
   });
 
-  it("does not automatically change validation gate statuses", () => {
+  it("does not automatically change validation checkpoint statuses", () => {
     const harness = getVimanaHarness();
     const statuses = getUniformVimanaGateStatuses("Warn", harness.gates);
     const before = evaluateVimanaDecision(statuses, harness.gates);

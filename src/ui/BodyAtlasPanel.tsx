@@ -17,11 +17,66 @@ export interface BodyAtlasPanelProps {
 
 const REGION_COLORS: Record<BodyAtlasCompartmentName, string> = {
   Brain: "#7c3aed",
-  "Plasma / central circulation": "#dc2626",
+  "Plasma / central circulation": "#2563eb",
   Gut: "#0f766e",
   Kidney: "#0284c7",
   Liver: "#ca8a04",
 };
+
+const NODE_LAYOUT: Record<
+  BodyAtlasCompartmentName,
+  {
+    anchor: "middle" | "start" | "end";
+    labelLines: string[];
+    labelX: number;
+    labelY: number;
+    x: number;
+    y: number;
+  }
+> = {
+  Brain: {
+    anchor: "middle",
+    labelLines: ["Brain"],
+    labelX: 260,
+    labelY: 52,
+    x: 260,
+    y: 82,
+  },
+  "Plasma / central circulation": {
+    anchor: "start",
+    labelLines: ["Plasma / central", "circulation"],
+    labelX: 284,
+    labelY: 178,
+    x: 260,
+    y: 218,
+  },
+  Gut: {
+    anchor: "middle",
+    labelLines: ["Gut"],
+    labelX: 260,
+    labelY: 376,
+    x: 260,
+    y: 338,
+  },
+  Kidney: {
+    anchor: "start",
+    labelLines: ["Kidney"],
+    labelX: 370,
+    labelY: 282,
+    x: 360,
+    y: 254,
+  },
+  Liver: {
+    anchor: "end",
+    labelLines: ["Liver"],
+    labelX: 152,
+    labelY: 247,
+    x: 160,
+    y: 220,
+  },
+};
+
+const SCHEMATIC_DISCLAIMER = "Schematic compartment view only; not anatomical.";
 
 function formatNumber(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) {
@@ -31,12 +86,27 @@ function formatNumber(value: number | null | undefined): string {
   return value < 0.01 && value > 0 ? value.toExponential(2) : value.toFixed(2);
 }
 
-function opacityFor(region: BodyAtlasRegion, active: boolean): number {
-  return Math.min(1, 0.22 + region.intensity * 0.7 + (active ? 0.14 : 0));
+function nodeOpacity(region: BodyAtlasRegion, active: boolean): number {
+  return Math.min(0.96, 0.34 + region.intensity * 0.48 + (active ? 0.14 : 0));
 }
 
-function scaleFor(region: BodyAtlasRegion, maxDelta: number): number {
-  return 1 + region.intensity * maxDelta;
+function nodeRadius(region: BodyAtlasRegion): number {
+  return 17 + region.intensity * 17;
+}
+
+function glowRadius(region: BodyAtlasRegion): number {
+  return nodeRadius(region) + 8 + region.intensity * 10;
+}
+
+function lineWidth(region: BodyAtlasRegion): number {
+  return 2.5 + region.intensity * 3.5;
+}
+
+export function getNextSelectedAtlasCompartment(
+  currentLabel: BodyAtlasCompartmentName,
+  requestedLabel: BodyAtlasCompartmentName,
+): BodyAtlasCompartmentName {
+  return requestedLabel ?? currentLabel;
 }
 
 export function BodyAtlasPanel({
@@ -57,12 +127,14 @@ export function BodyAtlasPanel({
   );
   const activeDetail = getBodyAtlasRegionDetail(atlas.regions, activeLabel);
 
-  function getRegion(label: BodyAtlasCompartmentName): BodyAtlasRegion {
-    return getBodyAtlasRegionByLabel(atlas.regions, label);
-  }
-
   function isActive(label: BodyAtlasCompartmentName): boolean {
     return label === activeLabel;
+  }
+
+  function selectRegion(label: BodyAtlasCompartmentName) {
+    setSelectedLabel((currentLabel) =>
+      getNextSelectedAtlasCompartment(currentLabel, label),
+    );
   }
 
   function handleKeyDown(
@@ -71,15 +143,16 @@ export function BodyAtlasPanel({
   ) {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      setSelectedLabel(label);
+      selectRegion(label);
     }
   }
 
   function regionInteraction(label: BodyAtlasCompartmentName) {
     return {
-      "aria-label": getBodyAtlasRegionDetail(atlas.regions, label).ariaLabel,
+      "aria-label": `Select ${getBodyAtlasRegionDetail(atlas.regions, label).ariaLabel}`,
+      "data-atlas-compartment": label,
       onBlur: () => setHoveredLabel(null),
-      onClick: () => setSelectedLabel(label),
+      onClick: () => selectRegion(label),
       onFocus: () => setHoveredLabel(label),
       onKeyDown: (event: KeyboardEvent<SVGGElement>) => handleKeyDown(event, label),
       onMouseEnter: () => setHoveredLabel(label),
@@ -89,43 +162,15 @@ export function BodyAtlasPanel({
     };
   }
 
-  const brain = getRegion("Brain");
-  const circulation = getRegion("Plasma / central circulation");
-  const liver = getRegion("Liver");
-  const kidney = getRegion("Kidney");
-  const gut = getRegion("Gut");
-
   return (
-    <section
-      aria-labelledby="body-atlas-title"
-      style={{
-        border: "1px solid #d8dee6",
-        borderRadius: "8px",
-        background: "#ffffff",
-        boxShadow: "0 8px 24px rgba(15, 23, 42, 0.06)",
-        padding: "16px",
-        marginBottom: "18px",
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          alignItems: "flex-start",
-          justifyContent: "space-between",
-          gap: "12px",
-          flexWrap: "wrap",
-          marginBottom: "14px",
-        }}
-      >
+    <section aria-labelledby="body-atlas-title" style={panelStyle}>
+      <div style={panelHeaderStyle}>
         <div>
-          <h3
-            id="body-atlas-title"
-            style={{ margin: "0 0 4px", fontSize: "16px", lineHeight: 1.3 }}
-          >
+          <h3 id="body-atlas-title" style={panelTitleStyle}>
             2D Synthetic Body Atlas
           </h3>
           <p style={noteStyle}>
-            Simplified compartment model for {compoundName} at{" "}
+            Professional PBPK-style compartment schematic for {compoundName} at{" "}
             {formatNumber(renderedTimeH)} hours.
           </p>
         </div>
@@ -135,226 +180,167 @@ export function BodyAtlasPanel({
         </p>
       </div>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-          gap: "16px",
-          alignItems: "stretch",
-        }}
-      >
+      <div style={layoutStyle}>
         <div style={atlasCanvasStyle}>
           <svg
-            aria-label={`${compoundName} simplified 2D body atlas at ${formatNumber(
+            aria-label={`${compoundName} abstract PBPK compartment schematic at ${formatNumber(
               renderedTimeH,
             )} hours`}
+            data-atlas-schematic="professional-light"
             role="img"
-            style={{
-              display: "block",
-              width: "100%",
-              minWidth: "250px",
-              maxWidth: "440px",
-              height: "auto",
-              margin: "0 auto",
-            }}
-            viewBox="0 0 300 430"
+            style={svgStyle}
+            viewBox="0 0 520 420"
           >
             <defs>
-              <filter id="atlas-region-glow" x="-30%" y="-30%" width="160%" height="160%">
-                <feDropShadow
-                  dx="0"
-                  dy="0"
-                  floodColor="#2563eb"
-                  floodOpacity="0.28"
-                  stdDeviation="4"
-                />
+              <filter id="atlas-node-glow" x="-45%" y="-45%" width="190%" height="190%">
+                <feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="8" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
               </filter>
             </defs>
-            <rect fill="#ffffff" height="430" rx="10" width="300" x="0" y="0" />
+
+            <rect
+              fill="#ffffff"
+              height="402"
+              rx="16"
+              stroke="#e5eaf0"
+              width="502"
+              x="9"
+              y="9"
+            />
             <path
-              d="M112 100 C100 143 88 176 82 226 C75 286 90 343 112 382 L188 382 C210 343 225 286 218 226 C212 176 200 143 188 100 Z"
+              d="M260 42 C330 52 378 116 378 206 C378 310 326 373 260 384 C194 373 142 310 142 206 C142 116 190 52 260 42 Z"
               fill="#f8fafc"
-              stroke="#cbd5e1"
+              stroke="#d8dee6"
+              strokeDasharray="5 6"
               strokeWidth="2"
             />
-            <circle
-              cx="150"
-              cy="60"
-              fill="#f8fafc"
-              r="34"
-              stroke="#cbd5e1"
+            <line
+              stroke="#bfdbfe"
+              strokeLinecap="round"
+              strokeWidth="5"
+              x1="260"
+              x2="260"
+              y1="104"
+              y2="320"
+            />
+            <line
+              stroke="#dbeafe"
+              strokeLinecap="round"
               strokeWidth="2"
+              x1="172"
+              x2="244"
+              y1="220"
+              y2="220"
             />
-            <path
-              d="M108 130 C77 149 59 183 50 224"
-              fill="none"
-              stroke="#d8dee6"
+            <line
+              stroke="#dbeafe"
               strokeLinecap="round"
-              strokeWidth="14"
-            />
-            <path
-              d="M192 130 C223 149 241 183 250 224"
-              fill="none"
-              stroke="#d8dee6"
-              strokeLinecap="round"
-              strokeWidth="14"
-            />
-            <path
-              d="M126 380 C120 398 113 413 104 422"
-              fill="none"
-              stroke="#d8dee6"
-              strokeLinecap="round"
-              strokeWidth="16"
-            />
-            <path
-              d="M174 380 C180 398 187 413 196 422"
-              fill="none"
-              stroke="#d8dee6"
-              strokeLinecap="round"
-              strokeWidth="16"
+              strokeWidth="2"
+              x1="276"
+              x2="348"
+              y1="254"
+              y2="254"
             />
 
-            <g
-              {...regionInteraction("Brain")}
-              filter={isActive("Brain") ? "url(#atlas-region-glow)" : undefined}
-              style={interactiveRegionStyle}
-            >
-              <circle
-                cx="150"
-                cy="60"
-                fill={REGION_COLORS.Brain}
-                opacity={opacityFor(brain, isActive("Brain"))}
-                r={16 * scaleFor(brain, 0.3)}
-                stroke={REGION_COLORS.Brain}
-                strokeWidth={isActive("Brain") ? 4 : 2}
-              />
-              <circle cx="150" cy="60" fill="transparent" r="28" />
-            </g>
-            <text {...labelTextProps} x="150" y="25">
-              Brain
-            </text>
+            {orderedRegions.map((region) => {
+              const layout = NODE_LAYOUT[region.label];
+              const active = isActive(region.label);
+              const color = REGION_COLORS[region.label];
+              const radius = nodeRadius(region);
+              const glow = glowRadius(region);
 
-            <g
-              {...regionInteraction("Plasma / central circulation")}
-              filter={
-                isActive("Plasma / central circulation")
-                  ? "url(#atlas-region-glow)"
-                  : undefined
-              }
-              style={interactiveRegionStyle}
-            >
-              <path
-                d="M150 106 L150 333"
-                fill="none"
-                opacity={opacityFor(
-                  circulation,
-                  isActive("Plasma / central circulation"),
-                )}
-                stroke={REGION_COLORS["Plasma / central circulation"]}
-                strokeLinecap="round"
-                strokeWidth={8 + circulation.intensity * 10}
-              />
-              <circle
-                cx="150"
-                cy="178"
-                fill={REGION_COLORS["Plasma / central circulation"]}
-                opacity={opacityFor(
-                  circulation,
-                  isActive("Plasma / central circulation"),
-                )}
-                r={15 * scaleFor(circulation, 0.45)}
-                stroke={REGION_COLORS["Plasma / central circulation"]}
-                strokeWidth={isActive("Plasma / central circulation") ? 4 : 2}
-              />
-              <rect fill="transparent" height="240" width="50" x="125" y="100" />
-            </g>
-            <text {...labelTextProps} x="150" y="112">
-              Plasma / central circulation
-            </text>
-
-            <g
-              {...regionInteraction("Liver")}
-              filter={isActive("Liver") ? "url(#atlas-region-glow)" : undefined}
-              style={interactiveRegionStyle}
-            >
-              <ellipse
-                cx="126"
-                cy="202"
-                fill={REGION_COLORS.Liver}
-                opacity={opacityFor(liver, isActive("Liver"))}
-                rx={31 * scaleFor(liver, 0.24)}
-                ry={19 * scaleFor(liver, 0.24)}
-                stroke={REGION_COLORS.Liver}
-                strokeWidth={isActive("Liver") ? 4 : 2}
-              />
-              <ellipse cx="126" cy="202" fill="transparent" rx="44" ry="30" />
-            </g>
-            <text {...labelTextProps} x="94" y="193">
-              Liver
-            </text>
-
-            <g
-              {...regionInteraction("Gut")}
-              filter={isActive("Gut") ? "url(#atlas-region-glow)" : undefined}
-              style={interactiveRegionStyle}
-            >
-              <ellipse
-                cx="150"
-                cy="251"
-                fill={REGION_COLORS.Gut}
-                opacity={opacityFor(gut, isActive("Gut"))}
-                rx={25 * scaleFor(gut, 0.3)}
-                ry={38 * scaleFor(gut, 0.22)}
-                stroke={REGION_COLORS.Gut}
-                strokeWidth={isActive("Gut") ? 4 : 2}
-              />
-              <ellipse cx="150" cy="251" fill="transparent" rx="42" ry="54" />
-            </g>
-            <text {...labelTextProps} x="150" y="307">
-              Gut
-            </text>
-
-            <g
-              {...regionInteraction("Kidney")}
-              filter={isActive("Kidney") ? "url(#atlas-region-glow)" : undefined}
-              style={interactiveRegionStyle}
-            >
-              <ellipse
-                cx="105"
-                cy="252"
-                fill={REGION_COLORS.Kidney}
-                opacity={opacityFor(kidney, isActive("Kidney"))}
-                rx={12 * scaleFor(kidney, 0.36)}
-                ry={21 * scaleFor(kidney, 0.3)}
-                stroke={REGION_COLORS.Kidney}
-                strokeWidth={isActive("Kidney") ? 4 : 2}
-              />
-              <ellipse
-                cx="195"
-                cy="252"
-                fill={REGION_COLORS.Kidney}
-                opacity={opacityFor(kidney, isActive("Kidney"))}
-                rx={12 * scaleFor(kidney, 0.36)}
-                ry={21 * scaleFor(kidney, 0.3)}
-                stroke={REGION_COLORS.Kidney}
-                strokeWidth={isActive("Kidney") ? 4 : 2}
-              />
-              <rect fill="transparent" height="70" width="130" x="85" y="218" />
-            </g>
-            <text {...labelTextProps} x="225" y="257">
-              Kidney
-            </text>
+              return (
+                <g
+                  key={region.label}
+                  {...regionInteraction(region.label)}
+                  style={interactiveRegionStyle}
+                >
+                  <circle
+                    aria-hidden="true"
+                    cx={layout.x}
+                    cy={layout.y}
+                    fill={color}
+                    filter={active ? "url(#atlas-node-glow)" : undefined}
+                    opacity={0.1 + region.intensity * 0.18}
+                    r={glow}
+                  />
+                  {region.label === "Plasma / central circulation" ? (
+                    <line
+                      aria-hidden="true"
+                      opacity={nodeOpacity(region, active)}
+                      stroke={color}
+                      strokeLinecap="round"
+                      strokeWidth={lineWidth(region) + (active ? 2 : 0)}
+                      x1={layout.x}
+                      x2={layout.x}
+                      y1="112"
+                      y2="316"
+                    />
+                  ) : null}
+                  {active ? (
+                    <circle
+                      aria-hidden="true"
+                      cx={layout.x}
+                      cy={layout.y}
+                      fill="none"
+                      opacity="0.9"
+                      r={radius + 8}
+                      stroke="#1d4ed8"
+                      strokeDasharray="4 4"
+                      strokeWidth="2"
+                    />
+                  ) : null}
+                  <circle
+                    cx={layout.x}
+                    cy={layout.y}
+                    fill={color}
+                    opacity={nodeOpacity(region, active)}
+                    r={radius}
+                    stroke={active ? "#2563eb" : "#ffffff"}
+                    strokeWidth={active ? 4 : 2}
+                  />
+                  <circle
+                    cx={layout.x}
+                    cy={layout.y}
+                    fill="transparent"
+                    r={Math.max(30, radius + 10)}
+                  />
+                  <SvgTextLines
+                    anchor={layout.anchor}
+                    color={active ? "#1d4ed8" : "#334155"}
+                    fontSize={12}
+                    fontWeight={800}
+                    lines={layout.labelLines}
+                    x={layout.labelX}
+                    y={layout.labelY}
+                  />
+                  <text
+                    fill="#64748b"
+                    fontSize="11"
+                    fontWeight="700"
+                    textAnchor={layout.anchor}
+                    x={layout.labelX}
+                    y={layout.labelY + layout.labelLines.length * 15 + 2}
+                  >
+                    {formatNumber(region.amountMg)} mg
+                  </text>
+                </g>
+              );
+            })}
           </svg>
           <p style={{ ...noteStyle, marginTop: "10px", textAlign: "center" }}>
-            Click, hover, or focus a compartment to inspect the simplified model role.
+            Abstract compartment viewer. Node size and brightness follow the
+            selected-time simulated exposure.
           </p>
         </div>
 
-        <div style={{ display: "grid", gap: "12px", alignContent: "start" }}>
+        <div style={sidePanelStyle}>
           <section aria-live="polite" style={detailPanelStyle}>
-            <h4 style={{ margin: "0 0 8px", fontSize: "15px", lineHeight: 1.3 }}>
-              {activeDetail.label}
-            </h4>
+            <span style={detailEyebrowStyle}>Selected compartment</span>
+            <h4 style={detailTitleStyle}>{activeDetail.label}</h4>
             <dl style={detailGridStyle}>
               <div>
                 <dt style={detailTermStyle}>Selected-time amount</dt>
@@ -369,12 +355,10 @@ export function BodyAtlasPanel({
                 <dd style={detailValueStyle}>{activeDetail.exposureBand}</dd>
               </div>
             </dl>
-            <p style={{ ...noteStyle, marginTop: "10px" }}>
+            <p style={{ ...noteStyle, marginTop: "12px" }}>
               {activeDetail.modelDescription}
             </p>
-            <p style={{ ...noteStyle, marginTop: "8px", fontWeight: 750 }}>
-              {activeDetail.caution}
-            </p>
+            <p style={disclaimerStyle}>{SCHEMATIC_DISCLAIMER}</p>
           </section>
 
           <section aria-label="Exposure legend" style={legendPanelStyle}>
@@ -385,12 +369,12 @@ export function BodyAtlasPanel({
               <LegendSwatch label="high simulated exposure" opacity={0.94} size={28} />
             </div>
             <p style={{ ...noteStyle, marginTop: "10px" }}>
-              Brighter and larger areas indicate higher simulated exposure at the
+              Brighter and larger nodes indicate higher simulated exposure at the
               selected time.
             </p>
           </section>
 
-          <div style={{ display: "grid", gap: "8px" }}>
+          <div aria-label="Compartment list" style={listStyle}>
             {orderedRegions.map((region) => {
               const detail = getBodyAtlasRegionDetail(atlas.regions, region.label);
               const selected = region.label === selectedLabel;
@@ -400,14 +384,15 @@ export function BodyAtlasPanel({
                   key={region.label}
                   aria-label={`Select ${detail.ariaLabel}`}
                   onBlur={() => setHoveredLabel(null)}
-                  onClick={() => setSelectedLabel(region.label)}
+                  onClick={() => selectRegion(region.label)}
                   onFocus={() => setHoveredLabel(region.label)}
                   onMouseEnter={() => setHoveredLabel(region.label)}
                   onMouseLeave={() => setHoveredLabel(null)}
                   style={{
-                    ...legendRowStyle,
-                    borderColor: selected ? "#93c5fd" : "#e5eaf0",
-                    boxShadow: selected ? "inset 3px 0 0 #2563eb" : "none",
+                    ...compartmentRowStyle,
+                    borderColor: selected ? "#2563eb" : "#e5eaf0",
+                    background: selected ? "#eff6ff" : "#ffffff",
+                    boxShadow: selected ? "inset 4px 0 0 #2563eb" : "none",
                   }}
                   type="button"
                 >
@@ -419,15 +404,13 @@ export function BodyAtlasPanel({
                       border: `1px solid ${REGION_COLORS[region.label]}`,
                       borderRadius: "999px",
                       background: REGION_COLORS[region.label],
-                      opacity: opacityFor(region, region.label === activeLabel),
+                      opacity: nodeOpacity(region, region.label === activeLabel),
                     }}
                   />
-                  <span style={{ flex: "1 1 120px", textAlign: "left" }}>
+                  <span style={{ flex: "1 1 135px", textAlign: "left" }}>
                     {region.label}
                   </span>
-                  <span style={{ color: "#334155", fontVariantNumeric: "tabular-nums" }}>
-                    {formatNumber(region.amountMg)} mg
-                  </span>
+                  <span style={amountStyle}>{formatNumber(region.amountMg)} mg</span>
                 </button>
               );
             })}
@@ -465,13 +448,80 @@ function LegendSwatch({
   );
 }
 
+function SvgTextLines({
+  anchor,
+  color,
+  fontSize,
+  fontWeight,
+  lines,
+  x,
+  y,
+}: {
+  anchor: "middle" | "start" | "end";
+  color: string;
+  fontSize: number;
+  fontWeight: number;
+  lines: string[];
+  x: number;
+  y: number;
+}) {
+  return (
+    <text
+      fill={color}
+      fontSize={fontSize}
+      fontWeight={fontWeight}
+      textAnchor={anchor}
+      x={x}
+      y={y}
+    >
+      {lines.map((line, index) => (
+        <tspan key={line} x={x} dy={index === 0 ? 0 : 14}>
+          {line}
+        </tspan>
+      ))}
+    </text>
+  );
+}
+
+const amountStyle: CSSProperties = {
+  color: "#334155",
+  fontVariantNumeric: "tabular-nums",
+  fontWeight: 800,
+};
+
 const atlasCanvasStyle: CSSProperties = {
   border: "1px solid #e5eaf0",
   borderRadius: "8px",
-  background: "#f8fafc",
+  background: "#ffffff",
   minWidth: 0,
   overflowX: "auto",
   padding: "12px",
+};
+
+const compartmentRowStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  gap: "9px",
+  border: "1px solid",
+  borderRadius: "8px",
+  color: "#334155",
+  cursor: "pointer",
+  font: "inherit",
+  fontSize: "13px",
+  lineHeight: 1.35,
+  minHeight: "44px",
+  padding: "9px 10px",
+  textAlign: "left",
+};
+
+const detailEyebrowStyle: CSSProperties = {
+  color: "#1d4ed8",
+  display: "block",
+  fontSize: "11px",
+  fontWeight: 850,
+  letterSpacing: "0.04em",
+  marginBottom: "5px",
+  textTransform: "uppercase",
 };
 
 const detailGridStyle: CSSProperties = {
@@ -486,7 +536,7 @@ const detailPanelStyle: CSSProperties = {
   borderRadius: "8px",
   background: "#eff6ff",
   color: "#1e3a8a",
-  padding: "12px",
+  padding: "13px",
 };
 
 const detailTermStyle: CSSProperties = {
@@ -496,6 +546,13 @@ const detailTermStyle: CSSProperties = {
   marginBottom: "3px",
 };
 
+const detailTitleStyle: CSSProperties = {
+  margin: "0 0 10px",
+  color: "#1f2937",
+  fontSize: "16px",
+  lineHeight: 1.3,
+};
+
 const detailValueStyle: CSSProperties = {
   color: "#1f2937",
   fontSize: "13px",
@@ -503,6 +560,14 @@ const detailValueStyle: CSSProperties = {
   fontWeight: 800,
   lineHeight: 1.35,
   margin: 0,
+};
+
+const disclaimerStyle: CSSProperties = {
+  margin: "10px 0 0",
+  color: "#334155",
+  fontSize: "13px",
+  fontWeight: 750,
+  lineHeight: 1.45,
 };
 
 const exposureLegendStyle: CSSProperties = {
@@ -515,11 +580,11 @@ const interactiveRegionStyle: CSSProperties = {
   outline: "none",
 };
 
-const labelTextProps = {
-  fill: "#334155",
-  fontSize: "11",
-  fontWeight: "700",
-  textAnchor: "middle" as const,
+const layoutStyle: CSSProperties = {
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))",
+  gap: "16px",
+  alignItems: "stretch",
 };
 
 const legendPanelStyle: CSSProperties = {
@@ -527,23 +592,6 @@ const legendPanelStyle: CSSProperties = {
   borderRadius: "8px",
   background: "#f8fafc",
   padding: "12px",
-};
-
-const legendRowStyle: CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  gap: "8px",
-  border: "1px solid",
-  borderRadius: "8px",
-  background: "#ffffff",
-  color: "#475569",
-  cursor: "pointer",
-  font: "inherit",
-  fontSize: "13px",
-  lineHeight: 1.35,
-  minHeight: "42px",
-  padding: "8px 10px",
-  textAlign: "left",
 };
 
 const legendSwatchStyle: CSSProperties = {
@@ -562,9 +610,54 @@ const legendTitleStyle: CSSProperties = {
   lineHeight: 1.3,
 };
 
+const listStyle: CSSProperties = {
+  display: "grid",
+  gap: "8px",
+};
+
 const noteStyle: CSSProperties = {
   margin: 0,
   color: "#64748b",
   fontSize: "13px",
   lineHeight: 1.45,
+};
+
+const panelHeaderStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "flex-start",
+  justifyContent: "space-between",
+  gap: "12px",
+  flexWrap: "wrap",
+  marginBottom: "14px",
+};
+
+const panelStyle: CSSProperties = {
+  border: "1px solid #d8dee6",
+  borderRadius: "8px",
+  background: "#ffffff",
+  boxShadow: "0 8px 24px rgba(15, 23, 42, 0.06)",
+  padding: "16px",
+  marginBottom: "18px",
+};
+
+const panelTitleStyle: CSSProperties = {
+  margin: "0 0 4px",
+  color: "#1f2937",
+  fontSize: "16px",
+  lineHeight: 1.3,
+};
+
+const sidePanelStyle: CSSProperties = {
+  display: "grid",
+  gap: "12px",
+  alignContent: "start",
+};
+
+const svgStyle: CSSProperties = {
+  display: "block",
+  width: "100%",
+  minWidth: "420px",
+  maxWidth: "560px",
+  height: "auto",
+  margin: "0 auto",
 };

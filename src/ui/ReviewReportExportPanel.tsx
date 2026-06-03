@@ -4,19 +4,34 @@ import {
   reviewReportContentChecklist,
   type ReviewReportSessionInput,
 } from "./reviewReportModel";
+import { REVIEW_REPORT_LOCAL_DATA_WARNING } from "./localDataPrivacyModel";
 
 export function ReviewReportExportPanel({
+  onReportTextChange,
+  reportText: controlledReportText,
   session,
 }: {
+  onReportTextChange?: (text: string) => void;
+  reportText?: string;
   session: ReviewReportSessionInput;
 }) {
-  const [reportText, setReportText] = useState("");
+  const [internalReportText, setInternalReportText] = useState("");
   const [message, setMessage] = useState(
     "No Markdown report generated yet. Generated reports are planning documents only.",
   );
+  const reportText = controlledReportText ?? internalReportText;
+
+  function updateReportText(nextText: string) {
+    if (onReportTextChange !== undefined) {
+      onReportTextChange(nextText);
+      return;
+    }
+
+    setInternalReportText(nextText);
+  }
 
   function generateReport() {
-    setReportText(generateMarkdownReviewReport(session));
+    updateReportText(generateMarkdownReviewReport(session));
     setMessage("Markdown report generated as a planning document only.");
   }
 
@@ -36,7 +51,7 @@ export function ReviewReportExportPanel({
   }
 
   function clearReport() {
-    setReportText("");
+    updateReportText("");
     setMessage("Generated Markdown report cleared.");
   }
 
@@ -62,6 +77,9 @@ export function ReviewReportExportPanel({
           The exported report is not experimental evidence, clinical
           validation, regulatory qualification, or proof of material
           performance. Imported evidence remains user-supplied and unverified.
+        </p>
+        <p style={{ ...bodyTextStyle, marginTop: "8px" }}>
+          {REVIEW_REPORT_LOCAL_DATA_WARNING}
         </p>
       </section>
 
